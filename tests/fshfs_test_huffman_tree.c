@@ -20,8 +20,8 @@
  */
 
 #include <common.h>
-#include <memory.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <types.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
@@ -212,9 +212,9 @@ uint8_t fshfs_test_huffman_tree_data[ 2627 ] = {
 int fshfs_test_huffman_tree_initialize(
      void )
 {
-	libcerror_error_t *error             = NULL;
+	libcerror_error_t *error              = NULL;
 	libfshfs_huffman_tree_t *huffman_tree = NULL;
-	int result                           = 0;
+	int result                            = 0;
 
 #if defined( HAVE_FSHFS_TEST_MEMORY )
 	int number_of_malloc_fail_tests      = 1;
@@ -458,9 +458,9 @@ int fshfs_test_huffman_tree_build(
 	uint8_t code_size_array[ 318 ];
 
 	libfshfs_huffman_tree_t *huffman_tree = NULL;
-	libcerror_error_t *error             = NULL;
-	uint16_t symbol                      = 0;
-	int result                           = 0;
+	libcerror_error_t *error              = NULL;
+	uint16_t symbol                       = 0;
+	int result                            = 0;
 
 	/* Initialize test
 	 */
@@ -687,9 +687,9 @@ int fshfs_test_huffman_tree_get_symbol_from_bit_stream(
 
 	libfshfs_bit_stream_t *bit_stream     = NULL;
 	libfshfs_huffman_tree_t *huffman_tree = NULL;
-	libcerror_error_t *error             = NULL;
-	uint16_t symbol                      = 0;
-	int result                           = 0;
+	libcerror_error_t *error              = NULL;
+	uint16_t symbol                       = 0;
+	int result                            = 0;
 
 	/* Initialize test
 	 */
@@ -856,8 +856,8 @@ int fshfs_test_huffman_tree_get_symbol_from_bit_stream(
 	 &error );
 
 /* TODO add byte stream seek function */
-        bit_stream->byte_stream_offset = 2627;
-        bit_stream->bit_buffer_size    = 0;
+	bit_stream->byte_stream_offset = 2627;
+	bit_stream->bit_buffer_size    = 0;
 
 	result = libfshfs_huffman_tree_get_symbol_from_bit_stream(
 	          huffman_tree,
@@ -865,7 +865,7 @@ int fshfs_test_huffman_tree_get_symbol_from_bit_stream(
 	          &symbol,
 	          &error );
 
-        bit_stream->byte_stream_offset = 2;
+	bit_stream->byte_stream_offset = 2;
 
 	FSHFS_TEST_ASSERT_EQUAL_INT(
 	 "result",

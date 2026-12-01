@@ -40,24 +40,33 @@ check_SCRIPTS = \
 	pyfshfs_test_volume.py
 
 check_PROGRAMS = \
+	fshfs_test_allocation_block_stream \
 	fshfs_test_attribute_record \
 	fshfs_test_attributes_btree_key \
 	fshfs_test_bit_stream \
+	fshfs_test_block_data_handle \
 	fshfs_test_btree_file \
 	fshfs_test_btree_header \
 	fshfs_test_btree_node \
+	fshfs_test_btree_node_cache \
 	fshfs_test_btree_node_descriptor \
 	fshfs_test_btree_node_record \
+	fshfs_test_btree_node_vector \
 	fshfs_test_buffer_data_handle \
 	fshfs_test_catalog_btree_key \
 	fshfs_test_compressed_data_handle \
+	fshfs_test_compressed_data_header \
 	fshfs_test_compression \
+	fshfs_test_data_stream \
+	fshfs_test_debug \
 	fshfs_test_deflate \
 	fshfs_test_directory_entry \
 	fshfs_test_directory_record \
 	fshfs_test_error \
+	fshfs_test_extended_attribute \
 	fshfs_test_extent \
 	fshfs_test_extents_btree_key \
+	fshfs_test_extents_record \
 	fshfs_test_file_entry \
 	fshfs_test_file_record \
 	fshfs_test_file_system \
@@ -76,6 +85,22 @@ check_PROGRAMS = \
 	fshfs_test_tools_signal \
 	fshfs_test_volume \
 	fshfs_test_volume_header
+
+fshfs_test_allocation_block_stream_SOURCES = \
+	fshfs_test_allocation_block_stream.c \
+	fshfs_test_libcerror.h \
+	fshfs_test_libfdata.h \
+	fshfs_test_libfshfs.h \
+	fshfs_test_macros.h \
+	fshfs_test_memory.c fshfs_test_memory.h \
+	fshfs_test_unused.h
+
+fshfs_test_allocation_block_stream_LDADD = \
+	@LIBFDATA_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
+	../libfshfs/libfshfs.la \
+	@LIBCERROR_LIBADD@
 
 fshfs_test_attribute_record_SOURCES = \
 	fshfs_test_attribute_record.c \
@@ -113,10 +138,33 @@ fshfs_test_bit_stream_LDADD = \
 	../libfshfs/libfshfs.la \
 	@LIBCERROR_LIBADD@
 
-fshfs_test_btree_file_SOURCES = \
+fshfs_test_block_data_handle_SOURCES = \
+	fshfs_test_block_data_handle.c \
 	fshfs_test_functions.c fshfs_test_functions.h \
 	fshfs_test_libbfio.h \
+	fshfs_test_libcerror.h \
+	fshfs_test_libfdata.h \
+	fshfs_test_libfshfs.h \
+	fshfs_test_macros.h \
+	fshfs_test_memory.c fshfs_test_memory.h \
+	fshfs_test_unused.h
+
+fshfs_test_block_data_handle_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
+	../libfshfs/libfshfs.la \
+	@LIBCERROR_LIBADD@
+
+fshfs_test_btree_file_SOURCES = \
 	fshfs_test_btree_file.c \
+	fshfs_test_functions.c fshfs_test_functions.h \
+	fshfs_test_libbfio.h \
 	fshfs_test_libcerror.h \
 	fshfs_test_libfshfs.h \
 	fshfs_test_macros.h \
@@ -159,6 +207,18 @@ fshfs_test_btree_node_LDADD = \
 	../libfshfs/libfshfs.la \
 	@LIBCERROR_LIBADD@
 
+fshfs_test_btree_node_cache_SOURCES = \
+	fshfs_test_btree_node_cache.c \
+	fshfs_test_libcerror.h \
+	fshfs_test_libfshfs.h \
+	fshfs_test_macros.h \
+	fshfs_test_memory.c fshfs_test_memory.h \
+	fshfs_test_unused.h
+
+fshfs_test_btree_node_cache_LDADD = \
+	../libfshfs/libfshfs.la \
+	@LIBCERROR_LIBADD@
+
 fshfs_test_btree_node_descriptor_SOURCES = \
 	fshfs_test_btree_node_descriptor.c \
 	fshfs_test_libcerror.h \
@@ -180,6 +240,28 @@ fshfs_test_btree_node_record_SOURCES = \
 	fshfs_test_unused.h
 
 fshfs_test_btree_node_record_LDADD = \
+	../libfshfs/libfshfs.la \
+	@LIBCERROR_LIBADD@
+
+fshfs_test_btree_node_vector_SOURCES = \
+	fshfs_test_btree_node_vector.c \
+	fshfs_test_functions.c fshfs_test_functions.h \
+	fshfs_test_libbfio.h \
+	fshfs_test_libcerror.h \
+	fshfs_test_libfshfs.h \
+	fshfs_test_macros.h \
+	fshfs_test_memory.c fshfs_test_memory.h \
+	fshfs_test_unused.h
+
+fshfs_test_btree_node_vector_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
 	../libfshfs/libfshfs.la \
 	@LIBCERROR_LIBADD@
 
@@ -223,6 +305,18 @@ fshfs_test_compressed_data_handle_LDADD = \
 	../libfshfs/libfshfs.la \
 	@LIBCERROR_LIBADD@
 
+fshfs_test_compressed_data_header_SOURCES = \
+	fshfs_test_compressed_data_header.c \
+	fshfs_test_libcerror.h \
+	fshfs_test_libfshfs.h \
+	fshfs_test_macros.h \
+	fshfs_test_memory.c fshfs_test_memory.h \
+	fshfs_test_unused.h
+
+fshfs_test_compressed_data_header_LDADD = \
+	../libfshfs/libfshfs.la \
+	@LIBCERROR_LIBADD@
+
 fshfs_test_compression_SOURCES = \
 	fshfs_test_compression.c \
 	fshfs_test_libcerror.h \
@@ -232,6 +326,49 @@ fshfs_test_compression_SOURCES = \
 	fshfs_test_unused.h
 
 fshfs_test_compression_LDADD = \
+	../libfshfs/libfshfs.la \
+	@LIBCERROR_LIBADD@
+
+fshfs_test_data_stream_SOURCES = \
+	fshfs_test_data_stream.c \
+	fshfs_test_functions.c fshfs_test_functions.h \
+	fshfs_test_libbfio.h \
+	fshfs_test_libcerror.h \
+	fshfs_test_libfshfs.h \
+	fshfs_test_macros.h \
+	fshfs_test_memory.c fshfs_test_memory.h \
+	fshfs_test_unused.h
+
+fshfs_test_data_stream_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
+	../libfshfs/libfshfs.la \
+	@LIBCERROR_LIBADD@
+
+fshfs_test_debug_SOURCES = \
+	fshfs_test_debug.c \
+	fshfs_test_functions.c fshfs_test_functions.h \
+	fshfs_test_libbfio.h \
+	fshfs_test_libcerror.h \
+	fshfs_test_libfshfs.h \
+	fshfs_test_macros.h \
+	fshfs_test_unused.h
+
+fshfs_test_debug_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
 	../libfshfs/libfshfs.la \
 	@LIBCERROR_LIBADD@
 
@@ -281,6 +418,18 @@ fshfs_test_error_SOURCES = \
 fshfs_test_error_LDADD = \
 	../libfshfs/libfshfs.la
 
+fshfs_test_extended_attribute_SOURCES = \
+	fshfs_test_extended_attribute.c \
+	fshfs_test_libcerror.h \
+	fshfs_test_libfshfs.h \
+	fshfs_test_macros.h \
+	fshfs_test_memory.c fshfs_test_memory.h \
+	fshfs_test_unused.h
+
+fshfs_test_extended_attribute_LDADD = \
+	../libfshfs/libfshfs.la \
+	@LIBCERROR_LIBADD@
+
 fshfs_test_extent_SOURCES = \
 	fshfs_test_extent.c \
 	fshfs_test_libcerror.h \
@@ -305,10 +454,22 @@ fshfs_test_extents_btree_key_LDADD = \
 	../libfshfs/libfshfs.la \
 	@LIBCERROR_LIBADD@
 
+fshfs_test_extents_record_SOURCES = \
+	fshfs_test_extents_record.c \
+	fshfs_test_libcerror.h \
+	fshfs_test_libfshfs.h \
+	fshfs_test_macros.h \
+	fshfs_test_unused.h
+
+fshfs_test_extents_record_LDADD = \
+	../libfshfs/libfshfs.la \
+	@LIBCERROR_LIBADD@
+
 fshfs_test_file_entry_SOURCES = \
 	fshfs_test_file_entry.c \
 	fshfs_test_libcerror.h \
 	fshfs_test_libfshfs.h \
+	fshfs_test_libuna.h \
 	fshfs_test_macros.h \
 	fshfs_test_memory.c fshfs_test_memory.h \
 	fshfs_test_unused.h

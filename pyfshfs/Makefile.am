@@ -21,8 +21,8 @@ pyfshfs_la_SOURCES = \
 	pyfshfs_error.c pyfshfs_error.h \
 	pyfshfs_extended_attribute.c pyfshfs_extended_attribute.h \
 	pyfshfs_extended_attributes.c pyfshfs_extended_attributes.h \
-	pyfshfs_file_entry.c pyfshfs_file_entry.h \
 	pyfshfs_file_entries.c pyfshfs_file_entries.h \
+	pyfshfs_file_entry.c pyfshfs_file_entry.h \
 	pyfshfs_file_object_io_handle.c pyfshfs_file_object_io_handle.h \
 	pyfshfs_integer.c pyfshfs_integer.h \
 	pyfshfs_libbfio.h \

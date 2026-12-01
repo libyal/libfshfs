@@ -32,9 +32,9 @@
 #include "fshfs_test_libuna.h"
 #include "fshfs_test_macros.h"
 #include "fshfs_test_types.h"
-#include "fshfs_test_unused.h"
 #include "fshfs_test_unicode_case_folding_mappings.h"
 #include "fshfs_test_unicode_decomposition_mappings.h"
+#include "fshfs_test_unused.h"
 
 #include "../libfshfs/libfshfs_name.h"
 
@@ -123,8 +123,8 @@ on_error:
 int fshfs_test_name_get_utf8_string_size(
      void )
 {
-        uint8_t name_byte_stream[ 4 ]  = { 'T', 'e', 's', 't' };
-        uint8_t name_utf16_stream[ 8 ] = { 0, 'T', 0, 'e', 0, 's', 0, 't' };
+	uint8_t name_byte_stream[ 4 ]  = { 'T', 'e', 's', 't' };
+	uint8_t name_utf16_stream[ 8 ] = { 0, 'T', 0, 'e', 0, 's', 0, 't' };
 	libcerror_error_t *error       = NULL;
 	size_t utf8_string_size        = 0;
 	int result                     = 0;
@@ -270,8 +270,8 @@ int fshfs_test_name_get_utf8_string(
 {
 	uint8_t utf8_string[ 32 ];
 
-        uint8_t name_byte_stream[ 4 ]  = { 'T', 'e', 's', 't' };
-        uint8_t name_utf16_stream[ 8 ] = { 0, 'T', 0, 'e', 0, 's', 0, 't' };
+	uint8_t name_byte_stream[ 4 ]  = { 'T', 'e', 's', 't' };
+	uint8_t name_utf16_stream[ 8 ] = { 0, 'T', 0, 'e', 0, 's', 0, 't' };
 	libcerror_error_t *error       = NULL;
 	int result                     = 0;
 
@@ -430,15 +430,15 @@ on_error:
 int fshfs_test_name_compare_with_utf8_string(
      void )
 {
-        uint8_t utf8_string_equal[ 6 ]         = { 'e', 'q', 'u', 'a', 'l', 0 };
-        uint8_t utf8_string_greater[ 7 ]       = { 'g', 'r', 'e', 'a', 't', 'e', 'r' };
-        uint8_t utf8_string_less[ 4 ]          = { 'l', 'e', 's', 's' };
-        uint8_t utf8_string_more[ 4 ]          = { 'm', 'o', 'r', 'e' };
-        uint8_t name_utf16_stream_equal[ 10 ]  = { 0, 'e', 0, 'q', 0, 'u', 0, 'a', 0, 'l' };
-        uint8_t name_utf16_stream_great[ 10 ]  = { 0, 'g', 0, 'r', 0, 'e', 0, 'a', 0, 't' };
-        uint8_t name_utf16_stream_less[ 8 ]    = { 0, 'l', 0, 'e', 0, 's', 0, 's' };
-        uint8_t name_utf16_stream_lesser[ 12 ] = { 0, 'l', 0, 'e', 0, 's', 0, 's', 0, 'e', 0, 'r' };
-        uint8_t name_utf16_stream_more[ 8 ]    = { 0, 'm', 0, 'o', 0, 'r', 0, 'e' };
+	uint8_t utf8_string_equal[ 6 ]         = { 'e', 'q', 'u', 'a', 'l', 0 };
+	uint8_t utf8_string_greater[ 7 ]       = { 'g', 'r', 'e', 'a', 't', 'e', 'r' };
+	uint8_t utf8_string_less[ 4 ]          = { 'l', 'e', 's', 's' };
+	uint8_t utf8_string_more[ 4 ]          = { 'm', 'o', 'r', 'e' };
+	uint8_t name_utf16_stream_equal[ 10 ]  = { 0, 'e', 0, 'q', 0, 'u', 0, 'a', 0, 'l' };
+	uint8_t name_utf16_stream_great[ 10 ]  = { 0, 'g', 0, 'r', 0, 'e', 0, 'a', 0, 't' };
+	uint8_t name_utf16_stream_less[ 8 ]    = { 0, 'l', 0, 'e', 0, 's', 0, 's' };
+	uint8_t name_utf16_stream_lesser[ 12 ] = { 0, 'l', 0, 'e', 0, 's', 0, 's', 0, 'e', 0, 'r' };
+	uint8_t name_utf16_stream_more[ 8 ]    = { 0, 'm', 0, 'o', 0, 'r', 0, 'e' };
 	libcerror_error_t *error               = NULL;
 	int result                             = 0;
 
@@ -655,8 +655,8 @@ on_error:
 int fshfs_test_name_get_utf16_string_size(
      void )
 {
-        uint8_t name_byte_stream[ 4 ]  = { 'T', 'e', 's', 't' };
-        uint8_t name_utf16_stream[ 8 ] = { 0, 'T', 0, 'e', 0, 's', 0, 't' };
+	uint8_t name_byte_stream[ 4 ]  = { 'T', 'e', 's', 't' };
+	uint8_t name_utf16_stream[ 8 ] = { 0, 'T', 0, 'e', 0, 's', 0, 't' };
 	libcerror_error_t *error       = NULL;
 	size_t utf16_string_size       = 0;
 	int result                     = 0;
@@ -802,8 +802,8 @@ int fshfs_test_name_get_utf16_string(
 {
 	uint16_t utf16_string[ 32 ];
 
-        uint8_t name_byte_stream[ 4 ]  = { 'T', 'e', 's', 't' };
-        uint8_t name_utf16_stream[ 8 ] = { 0, 'T', 0, 'e', 0, 's', 0, 't' };
+	uint8_t name_byte_stream[ 4 ]  = { 'T', 'e', 's', 't' };
+	uint8_t name_utf16_stream[ 8 ] = { 0, 'T', 0, 'e', 0, 's', 0, 't' };
 	libcerror_error_t *error       = NULL;
 	int result                     = 0;
 
@@ -962,15 +962,15 @@ on_error:
 int fshfs_test_name_compare_with_utf16_string(
      void )
 {
-        uint16_t utf16_string_equal[ 6 ]       = { 'e', 'q', 'u', 'a', 'l', 0 };
-        uint16_t utf16_string_greater[ 7 ]     = { 'g', 'r', 'e', 'a', 't', 'e', 'r' };
-        uint16_t utf16_string_less[ 4 ]        = { 'l', 'e', 's', 's' };
-        uint16_t utf16_string_more[ 4 ]        = { 'm', 'o', 'r', 'e' };
-        uint8_t name_utf16_stream_equal[ 10 ]  = { 0, 'e', 0, 'q', 0, 'u', 0, 'a', 0, 'l' };
-        uint8_t name_utf16_stream_great[ 10 ]  = { 0, 'g', 0, 'r', 0, 'e', 0, 'a', 0, 't' };
-        uint8_t name_utf16_stream_less[ 10 ]   = { 0, 'l', 0, 'e', 0, 's', 0, 's' };
-        uint8_t name_utf16_stream_lesser[ 12 ] = { 0, 'l', 0, 'e', 0, 's', 0, 's', 0, 'e', 0, 'r' };
-        uint8_t name_utf16_stream_more[ 10 ]   = { 0, 'm', 0, 'o', 0, 'r', 0, 'e' };
+	uint16_t utf16_string_equal[ 6 ]       = { 'e', 'q', 'u', 'a', 'l', 0 };
+	uint16_t utf16_string_greater[ 7 ]     = { 'g', 'r', 'e', 'a', 't', 'e', 'r' };
+	uint16_t utf16_string_less[ 4 ]        = { 'l', 'e', 's', 's' };
+	uint16_t utf16_string_more[ 4 ]        = { 'm', 'o', 'r', 'e' };
+	uint8_t name_utf16_stream_equal[ 10 ]  = { 0, 'e', 0, 'q', 0, 'u', 0, 'a', 0, 'l' };
+	uint8_t name_utf16_stream_great[ 10 ]  = { 0, 'g', 0, 'r', 0, 'e', 0, 'a', 0, 't' };
+	uint8_t name_utf16_stream_less[ 10 ]   = { 0, 'l', 0, 'e', 0, 's', 0, 's' };
+	uint8_t name_utf16_stream_lesser[ 12 ] = { 0, 'l', 0, 'e', 0, 's', 0, 's', 0, 'e', 0, 'r' };
+	uint8_t name_utf16_stream_more[ 10 ]   = { 0, 'm', 0, 'o', 0, 'r', 0, 'e' };
 	libcerror_error_t *error               = NULL;
 	int result                             = 0;
 
@@ -1187,8 +1187,8 @@ on_error:
 int fshfs_test_name_calculate_hash(
      void )
 {
-        uint8_t name_byte_stream[ 4 ]  = { 'T', 'e', 's', 't' };
-        uint8_t name_utf16_stream[ 8 ] = { 0, 'T', 0, 'e', 0, 's', 0, 't' };
+	uint8_t name_byte_stream[ 4 ]  = { 'T', 'e', 's', 't' };
+	uint8_t name_utf16_stream[ 8 ] = { 0, 'T', 0, 'e', 0, 's', 0, 't' };
 	libcerror_error_t *error       = NULL;
 	uint32_t name_hash             = 0;
 	int result                     = 0;
@@ -1358,7 +1358,7 @@ on_error:
 int fshfs_test_name_calculate_hash_utf8_string(
      void )
 {
-        uint8_t name_utf8_string[ 5 ] = { 'T', 'e', 's', 't', 0 };
+	uint8_t name_utf8_string[ 5 ] = { 'T', 'e', 's', 't', 0 };
 	libcerror_error_t *error      = NULL;
 	uint32_t name_hash            = 0;
 	int result                    = 0;
@@ -1462,7 +1462,7 @@ on_error:
 int fshfs_test_name_calculate_hash_utf16_string(
      void )
 {
-        uint16_t name_utf16_string[ 5 ] = { 'T', 'e', 's', 't', 0 };
+	uint16_t name_utf16_string[ 5 ] = { 'T', 'e', 's', 't', 0 };
 	libcerror_error_t *error        = NULL;
 	uint32_t name_hash              = 0;
 	int result                      = 0;

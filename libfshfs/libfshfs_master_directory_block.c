@@ -31,8 +31,8 @@
 #include "libfshfs_libcerror.h"
 #include "libfshfs_libcnotify.h"
 #include "libfshfs_libfdatetime.h"
-#include "libfshfs_master_directory_block.h"
 #include "libfshfs_libuna.h"
+#include "libfshfs_master_directory_block.h"
 
 #include "fshfs_master_directory_block.h"
 
@@ -623,7 +623,7 @@ int libfshfs_master_directory_block_read_data(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_UNSUPPORTED_VALUE,
-		 "%s: unsupported allocation block size: %" PRIu16 "\n",
+		 "%s: unsupported allocation block size: %" PRIu16 ".",
 		 function,
 		 master_directory_block->allocation_block_size );
 
@@ -646,7 +646,7 @@ int libfshfs_master_directory_block_read_data(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_UNSUPPORTED_VALUE,
-		 "%s: unsupported embedded volume signature: 0x%04" PRIx16 "\n",
+		 "%s: unsupported embedded volume signature: 0x%04" PRIx16 ".",
 		 function,
 		 embedded_volume_signature );
 

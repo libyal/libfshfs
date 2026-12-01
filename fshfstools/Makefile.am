@@ -40,8 +40,8 @@ fshfsinfo_SOURCES = \
 	fshfstools_libfdata.h \
 	fshfstools_libfdatetime.h \
 	fshfstools_libfguid.h \
-	fshfstools_libhmac.h \
 	fshfstools_libfshfs.h \
+	fshfstools_libhmac.h \
 	fshfstools_libuna.h \
 	fshfstools_output.c fshfstools_output.h \
 	fshfstools_signal.c fshfstools_signal.h \

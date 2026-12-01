@@ -1221,6 +1221,7 @@ int mount_fuse_readdir(
 	int sub_file_entry_index              = 0;
 
 	FSHFSTOOLS_UNREFERENCED_PARAMETER( offset )
+	FSHFSTOOLS_UNREFERENCED_PARAMETER( file_info )
 
 #if defined( HAVE_LIBFUSE3 )
 	FSHFSTOOLS_UNREFERENCED_PARAMETER( flags )

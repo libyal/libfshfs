@@ -1111,7 +1111,7 @@ PyObject *pyfshfs_data_stream_get_extent_by_index(
 		goto on_error;
 	}
 	tuple_object = PyTuple_New(
-                        3 );
+	                3 );
 
 	integer_object = pyfshfs_integer_signed_new_from_64bit(
 	                  (int64_t) extent_offset );

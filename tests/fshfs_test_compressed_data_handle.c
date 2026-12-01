@@ -227,6 +227,25 @@ int fshfs_test_compressed_data_handle_initialize(
 	result = libfshfs_compressed_data_handle_initialize(
 	          &compressed_data_handle,
 	          compressed_allocation_block_stream,
+	          (size64_t) INT64_MAX + 1,
+	          LIBFSHFS_COMPRESSION_METHOD_LZVN,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_compressed_data_handle_initialize(
+	          &compressed_data_handle,
+	          compressed_allocation_block_stream,
 	          16,
 	          -1,
 	          &error );

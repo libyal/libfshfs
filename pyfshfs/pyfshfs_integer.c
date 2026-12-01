@@ -23,8 +23,8 @@
 #include <types.h>
 
 #include "pyfshfs_error.h"
-#include "pyfshfs_libcerror.h"
 #include "pyfshfs_integer.h"
+#include "pyfshfs_libcerror.h"
 #include "pyfshfs_python.h"
 
 /* Creates a new signed integer object from a 64-bit value

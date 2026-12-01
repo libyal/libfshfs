@@ -713,7 +713,7 @@ int libfshfs_internal_file_entry_get_data_stream(
 		}
 		if( libfshfs_allocation_block_stream_initialize_from_compressed_stream(
 		     &( internal_file_entry->data_stream ),
-		     compressed_data_stream,
+		     &compressed_data_stream,
 		     internal_file_entry->compressed_data_header->uncompressed_data_size,
 		     compression_method,
 		     error ) != 1 )
@@ -4238,7 +4238,7 @@ int libfshfs_file_entry_get_extended_attribute_by_utf16_name(
 	libfshfs_attribute_record_t *attribute_record       = NULL;
 	libfshfs_internal_file_entry_t *internal_file_entry = NULL;
 	static char *function                               = "libfshfs_file_entry_get_extended_attribute_by_utf16_name";
-	int result                                           = 0;
+	int result                                          = 0;
 
 	if( file_entry == NULL )
 	{
@@ -5094,8 +5094,8 @@ off64_t libfshfs_file_entry_seek_offset(
          libcerror_error_t **error )
 {
 	libfshfs_internal_file_entry_t *internal_file_entry = NULL;
-	static char *function                                = "libfshfs_file_entry_seek_offset";
-	off64_t result_offset                                = 0;
+	static char *function                               = "libfshfs_file_entry_seek_offset";
+	off64_t result_offset                               = 0;
 
 	if( file_entry == NULL )
 	{
@@ -5416,7 +5416,8 @@ int libfshfs_internal_file_entry_get_data_size(
 			}
 			if( internal_file_entry->compressed_data_attribute_record->record_type != LIBFSHFS_ATTRIBUTE_RECORD_TYPE_INLINE_DATA )
 			{
-/* TODO add support for additional attribute record types */
+/* TODO add support for additional attribute record types
+ */
 				libcerror_error_set(
 				 error,
 				 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
@@ -5593,7 +5594,7 @@ int libfshfs_file_entry_get_number_of_extents(
 {
 	libfshfs_internal_file_entry_t *internal_file_entry = NULL;
 	static char *function                               = "libfshfs_file_entry_get_number_of_extents";
-	int result                                           = 1;
+	int result                                          = 1;
 
 	if( file_entry == NULL )
 	{

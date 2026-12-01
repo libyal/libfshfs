@@ -283,7 +283,7 @@ int libfshfs_fork_descriptor_read_data(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_UNSUPPORTED_VALUE,
-		 "%s: unsupported fork descriptor data size: %" PRIzd "\n",
+		 "%s: unsupported fork descriptor data size: %" PRIzu ".",
 		 function,
 		 data_size );
 

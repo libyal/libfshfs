@@ -37,6 +37,7 @@ libfshfs_la_SOURCES = \
 	libfshfs_attributes_btree_file.c libfshfs_attributes_btree_file.h \
 	libfshfs_attributes_btree_key.c libfshfs_attributes_btree_key.h \
 	libfshfs_bit_stream.c libfshfs_bit_stream.h \
+	libfshfs_block_data_handle.c libfshfs_block_data_handle.h \
 	libfshfs_btree_file.c libfshfs_btree_file.h \
 	libfshfs_btree_header.c libfshfs_btree_header.h \
 	libfshfs_btree_node.c libfshfs_btree_node.h \
@@ -44,7 +45,6 @@ libfshfs_la_SOURCES = \
 	libfshfs_btree_node_descriptor.c libfshfs_btree_node_descriptor.h \
 	libfshfs_btree_node_record.c libfshfs_btree_node_record.h \
 	libfshfs_btree_node_vector.c libfshfs_btree_node_vector.h \
-	libfshfs_block_data_handle.c libfshfs_block_data_handle.h \
 	libfshfs_buffer_data_handle.c libfshfs_buffer_data_handle.h \
 	libfshfs_catalog_btree_file.c libfshfs_catalog_btree_file.h \
 	libfshfs_catalog_btree_key.c libfshfs_catalog_btree_key.h \
@@ -53,8 +53,8 @@ libfshfs_la_SOURCES = \
 	libfshfs_compression.c libfshfs_compression.h \
 	libfshfs_data_stream.c libfshfs_data_stream.h \
 	libfshfs_debug.c libfshfs_debug.h \
-	libfshfs_deflate.c libfshfs_deflate.h \
 	libfshfs_definitions.h \
+	libfshfs_deflate.c libfshfs_deflate.h \
 	libfshfs_directory_entry.c libfshfs_directory_entry.h \
 	libfshfs_directory_record.c libfshfs_directory_record.h \
 	libfshfs_error.c libfshfs_error.h \

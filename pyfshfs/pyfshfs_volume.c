@@ -231,6 +231,7 @@ int pyfshfs_volume_init(
 {
 	libcerror_error_t *error = NULL;
 	static char *function    = "pyfshfs_volume_init";
+	int result               = 0;
 
 	if( pyfshfs_volume == NULL )
 	{
@@ -246,9 +247,15 @@ int pyfshfs_volume_init(
 	pyfshfs_volume->volume         = NULL;
 	pyfshfs_volume->file_io_handle = NULL;
 
-	if( libfshfs_volume_initialize(
-	     &( pyfshfs_volume->volume ),
-	     &error ) != 1 )
+	Py_BEGIN_ALLOW_THREADS
+
+	result = libfshfs_volume_initialize(
+	          &( pyfshfs_volume->volume ),
+	          &error );
+
+	Py_END_ALLOW_THREADS
+
+	if( result != 1 )
 	{
 		pyfshfs_error_raise(
 		 error,
@@ -682,8 +689,7 @@ PyObject *pyfshfs_volume_open_file_object(
 	}
 	if( pyfshfs_volume->file_io_handle != NULL )
 	{
-		pyfshfs_error_raise(
-		 error,
+		PyErr_Format(
 		 PyExc_IOError,
 		 "%s: invalid volume - file IO handle already set.",
 		 function );
@@ -948,7 +954,7 @@ PyObject *pyfshfs_volume_get_file_entry_by_identifier(
 {
 	PyObject *file_entry_object              = NULL;
 	libcerror_error_t *error                 = NULL;
-	libfshfs_file_entry_t *file_entry       = NULL;
+	libfshfs_file_entry_t *file_entry        = NULL;
 	static char *function                    = "pyfshfs_volume_get_file_entry_by_identifier";
 	static char *keyword_list[]              = { "file_entry_identifier", NULL };
 	unsigned long long file_entry_identifier = 0;
@@ -1021,9 +1027,13 @@ PyObject *pyfshfs_volume_get_file_entry_by_identifier(
 on_error:
 	if( file_entry != NULL )
 	{
+		Py_BEGIN_ALLOW_THREADS
+
 		libfshfs_file_entry_free(
 		 &file_entry,
 		 NULL );
+
+		Py_END_ALLOW_THREADS
 	}
 	return( NULL );
 }
@@ -1099,9 +1109,13 @@ PyObject *pyfshfs_volume_get_root_directory(
 on_error:
 	if( root_directory != NULL )
 	{
+		Py_BEGIN_ALLOW_THREADS
+
 		libfshfs_file_entry_free(
 		 &root_directory,
 		 NULL );
+
+		Py_END_ALLOW_THREADS
 	}
 	return( NULL );
 }
@@ -1193,9 +1207,13 @@ PyObject *pyfshfs_volume_get_file_entry_by_path(
 on_error:
 	if( file_entry != NULL )
 	{
+		Py_BEGIN_ALLOW_THREADS
+
 		libfshfs_file_entry_free(
 		 &file_entry,
 		 NULL );
+
+		Py_END_ALLOW_THREADS
 	}
 	return( NULL );
 }

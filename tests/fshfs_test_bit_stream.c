@@ -20,8 +20,8 @@
  */
 
 #include <common.h>
-#include <memory.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <types.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
@@ -51,9 +51,9 @@ uint8_t fshfs_test_bit_stream_data[ 16 ] = {
 int fshfs_test_bit_stream_initialize(
      void )
 {
-	libcerror_error_t *error         = NULL;
+	libcerror_error_t *error          = NULL;
 	libfshfs_bit_stream_t *bit_stream = NULL;
-	int result                       = 0;
+	int result                        = 0;
 
 #if defined( HAVE_FSHFS_TEST_MEMORY )
 	int number_of_malloc_fail_tests  = 1;
@@ -384,10 +384,10 @@ on_error:
 int fshfs_test_bit_stream_get_value(
      void )
 {
-	libcerror_error_t *error         = NULL;
+	libcerror_error_t *error          = NULL;
 	libfshfs_bit_stream_t *bit_stream = NULL;
-	uint32_t value_32bit             = 0;
-	int result                       = 0;
+	uint32_t value_32bit              = 0;
+	int result                        = 0;
 
 	/* Initialize test
 	 */
@@ -607,7 +607,7 @@ int fshfs_test_bit_stream_get_value(
 	 &error );
 
 	bit_stream->byte_stream_offset = 16;
-        bit_stream->bit_buffer_size    = 0;
+	bit_stream->bit_buffer_size    = 0;
 
 	result = libfshfs_bit_stream_get_value(
 	          bit_stream,

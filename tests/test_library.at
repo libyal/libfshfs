@@ -33,7 +33,7 @@ SETUP_HELPER_FUNCTIONS
 
 RUN_TEST_BINARIES(
   [SKIP_LIBRARY_TESTS],
-  [attribute_record attributes_btree_key bit_stream btree_file btree_header btree_node btree_node_descriptor btree_node_record buffer_data_handle catalog_btree_key compressed_data_handle compression deflate directory_entry directory_record error extent extents_btree_key file_entry file_record file_system fork_descriptor huffman_tree io_handle master_directory_block name notify profiler thread_record volume_header])
+  [allocation_block_stream attribute_record attributes_btree_key bit_stream block_data_handle btree_file btree_header btree_node btree_node_cache btree_node_descriptor btree_node_record btree_node_vector buffer_data_handle catalog_btree_key compressed_data_handle compressed_data_header compression data_stream debug deflate directory_entry directory_record error extended_attribute extent extents_btree_key extents_record file_entry file_record file_system fork_descriptor huffman_tree io_handle master_directory_block name notify profiler thread_record volume_header])
 
 RUN_TEST_BINARIES_WITH_INPUT(
   [SKIP_LIBRARY_TESTS],

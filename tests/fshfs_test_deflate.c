@@ -20,8 +20,8 @@
  */
 
 #include <common.h>
-#include <memory.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <types.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
@@ -700,9 +700,9 @@ int fshfs_test_deflate_build_dynamic_huffman_trees(
 	libfshfs_bit_stream_t *bit_stream       = NULL;
 	libfshfs_huffman_tree_t *distances_tree = NULL;
 	libfshfs_huffman_tree_t *literals_tree  = NULL;
-	libcerror_error_t *error               = NULL;
-	uint32_t value_32bit                   = 0;
-	int result                             = 0;
+	libcerror_error_t *error                = NULL;
+	uint32_t value_32bit                    = 0;
+	int result                              = 0;
 
 #if defined( HAVE_FSHFS_TEST_MEMORY )
 	int number_of_memset_fail_tests        = 6;
@@ -1052,8 +1052,8 @@ int fshfs_test_deflate_build_fixed_huffman_trees(
 {
 	libfshfs_huffman_tree_t *distances_tree = NULL;
 	libfshfs_huffman_tree_t *literals_tree  = NULL;
-	libcerror_error_t *error               = NULL;
-	int result                             = 0;
+	libcerror_error_t *error                = NULL;
+	int result                              = 0;
 
 #if defined( HAVE_FSHFS_TEST_MEMORY )
 	int number_of_memset_fail_tests        = 4;
@@ -1258,10 +1258,10 @@ int fshfs_test_deflate_decode_huffman(
 	libfshfs_bit_stream_t *bit_stream       = NULL;
 	libfshfs_huffman_tree_t *distances_tree = NULL;
 	libfshfs_huffman_tree_t *literals_tree  = NULL;
-	libcerror_error_t *error               = NULL;
-	size_t uncompressed_data_offset        = 0;
-	uint32_t value_32bit                   = 0;
-	int result                             = 0;
+	libcerror_error_t *error                = NULL;
+	size_t uncompressed_data_offset         = 0;
+	uint32_t value_32bit                    = 0;
+	int result                              = 0;
 
 	/* Initialize test
 	 */
@@ -1900,10 +1900,10 @@ int fshfs_test_deflate_read_block_header(
      void )
 {
 	libfshfs_bit_stream_t *bit_stream = NULL;
-	libcerror_error_t *error         = NULL;
-	uint8_t block_type               = 0;
-	uint8_t last_block_flag          = 0;
-	int result                       = 0;
+	libcerror_error_t *error          = NULL;
+	uint8_t block_type                = 0;
+	uint8_t last_block_flag           = 0;
+	int result                        = 0;
 
 	/* Initialize test
 	 */
@@ -2090,12 +2090,12 @@ int fshfs_test_deflate_read_block(
 	libfshfs_bit_stream_t *bit_stream             = NULL;
 	libfshfs_huffman_tree_t *fixed_distances_tree = NULL;
 	libfshfs_huffman_tree_t *fixed_literals_tree  = NULL;
-	libcerror_error_t *error                     = NULL;
-	size_t uncompressed_data_offset              = 0;
-	size_t uncompressed_data_size                = 7640;
-	uint8_t block_type                           = 0;
-	uint8_t last_block_flag                      = 0;
-	int result                                   = 0;
+	libcerror_error_t *error                      = NULL;
+	size_t uncompressed_data_offset               = 0;
+	size_t uncompressed_data_size                 = 7640;
+	uint8_t block_type                            = 0;
+	uint8_t last_block_flag                       = 0;
+	int result                                    = 0;
 
 	/* Initialize test
 	 */

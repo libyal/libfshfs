@@ -26,7 +26,8 @@
 #include "libfshfs_bit_stream.h"
 #include "libfshfs_libcerror.h"
 
-/* TODO use memory alignment in bit stream */
+/* TODO use memory alignment in bit stream
+ */
 
 /* Creates a bit stream
  * Make sure the value bit_stream is referencing, is set to NULL

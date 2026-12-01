@@ -286,7 +286,8 @@ int libfshfs_catalog_btree_key_read_data(
 	{
 		catalog_btree_key->name_size = ( (fshfs_catalog_index_key_hfs_t *) data )->name_size;
 
-/* TODO add support for Mac OS codepages */
+/* TODO add support for Mac OS codepages
+ */
 		catalog_btree_key->codepage = LIBUNA_CODEPAGE_ASCII;
 
 #if defined( HAVE_DEBUG_OUTPUT )

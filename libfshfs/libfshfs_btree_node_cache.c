@@ -121,6 +121,17 @@ int libfshfs_btree_node_cache_initialize(
 on_error:
 	if( *btree_node_cache != NULL )
 	{
+		for( depth = 0;
+		     depth < 9;
+		     depth++ )
+		{
+			if( ( *btree_node_cache )->caches[ depth ] != NULL )
+			{
+				libfcache_cache_free(
+				 &( ( *btree_node_cache )->caches[ depth ] ),
+				 NULL );
+			}
+		}
 		memory_free(
 		 *btree_node_cache );
 

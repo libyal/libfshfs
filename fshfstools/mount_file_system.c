@@ -260,7 +260,8 @@ int mount_file_system_signal_abort(
 
 		return( -1 );
 	}
-/* TODO implement */
+/* TODO implement
+ */
 	return( 1 );
 }
 
@@ -446,7 +447,7 @@ int mount_file_system_get_file_entry_by_path(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-		 "%s: unable to retrieve file entry ",
+		 "%s: unable to retrieve file entry.",
 		 function );
 
 		goto on_error;

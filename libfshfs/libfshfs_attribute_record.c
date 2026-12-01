@@ -239,7 +239,7 @@ int libfshfs_attribute_record_read_data(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_UNSUPPORTED_VALUE,
-		 "%s: unsupported record type: 0x%04" PRIx16 "\n",
+		 "%s: unsupported record type: 0x%08" PRIx32 ".",
 		 function,
 		 attribute_record->record_type );
 

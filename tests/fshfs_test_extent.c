@@ -43,9 +43,9 @@
 int fshfs_test_extent_initialize(
      void )
 {
-	libcerror_error_t *error                    = NULL;
+	libcerror_error_t *error  = NULL;
 	libfshfs_extent_t *extent = NULL;
-	int result                                  = 0;
+	int result                = 0;
 
 #if defined( HAVE_FSHFS_TEST_MEMORY )
 	int number_of_malloc_fail_tests             = 1;
