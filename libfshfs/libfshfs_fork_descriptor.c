@@ -89,7 +89,12 @@ int libfshfs_fork_descriptor_initialize(
 		 "%s: unable to clear fork descriptor.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *fork_descriptor );
+
+		*fork_descriptor = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 
@@ -283,7 +288,7 @@ int libfshfs_fork_descriptor_read_data(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_UNSUPPORTED_VALUE,
-		 "%s: unsupported fork descriptor data size: %" PRIzd "\n",
+		 "%s: unsupported fork descriptor data size: %" PRIzu ".",
 		 function,
 		 data_size );
 

@@ -141,8 +141,8 @@ int libfshfs_btree_node_record_free(
 				result = -1;
 			}
 			else if( ( *node_record )->key_value_free_function(
-				  &( ( *node_record )->key_value ),
-				  error ) != 1 )
+			                            &( ( *node_record )->key_value ),
+			                            error ) != 1 )
 			{
 				libcerror_error_set(
 				 error,

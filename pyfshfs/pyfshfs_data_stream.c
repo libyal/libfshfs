@@ -36,7 +36,8 @@
 
 PyMethodDef pyfshfs_data_stream_object_methods[] = {
 
-	/* Functions to access the data stream data */
+	/* Functions to access the data stream data
+	 */
 
 	{ "read_buffer",
 	  (PyCFunction) pyfshfs_data_stream_read_buffer,
@@ -66,7 +67,8 @@ PyMethodDef pyfshfs_data_stream_object_methods[] = {
 	  "\n"
 	  "Returns the current offset within the data stream data." },
 
-	/* Some Pythonesque aliases */
+	/* Some Pythonesque aliases
+	 */
 
 	{ "read",
 	  (PyCFunction) pyfshfs_data_stream_read_buffer,
@@ -89,7 +91,8 @@ PyMethodDef pyfshfs_data_stream_object_methods[] = {
 	  "\n"
 	  "Returns the current offset within the data stream data." },
 
-	/* Functions to access the metadata */
+	/* Functions to access the metadata
+	 */
 
 	{ "get_size",
 	  (PyCFunction) pyfshfs_data_stream_get_size,
@@ -98,7 +101,8 @@ PyMethodDef pyfshfs_data_stream_object_methods[] = {
 	  "\n"
 	  "Returns the size data." },
 
-	/* Functions to access the extents */
+	/* Functions to access the extents
+	 */
 
 	{ "get_number_of_extents",
 	  (PyCFunction) pyfshfs_data_stream_get_number_of_extents,
@@ -254,8 +258,8 @@ PyObject *pyfshfs_data_stream_new(
 	/* PyObject_New does not invoke tp_init
 	 */
 	pyfshfs_data_stream = PyObject_New(
-	                        struct pyfshfs_data_stream,
-	                        &pyfshfs_data_stream_type_object );
+	                       struct pyfshfs_data_stream,
+	                       &pyfshfs_data_stream_type_object );
 
 	if( pyfshfs_data_stream == NULL )
 	{
@@ -435,8 +439,8 @@ PyObject *pyfshfs_data_stream_read_buffer(
 		PyErr_Clear();
 
 		result = PyObject_IsInstance(
-			  integer_object,
-			  (PyObject *) &PyLong_Type );
+		          integer_object,
+		          (PyObject *) &PyLong_Type );
 
 		if( result == -1 )
 		{
@@ -453,8 +457,8 @@ PyObject *pyfshfs_data_stream_read_buffer(
 			PyErr_Clear();
 
 			result = PyObject_IsInstance(
-				  integer_object,
-				  (PyObject *) &PyInt_Type );
+			          integer_object,
+			          (PyObject *) &PyInt_Type );
 
 			if( result == -1 )
 			{
@@ -493,9 +497,9 @@ PyObject *pyfshfs_data_stream_read_buffer(
 		Py_BEGIN_ALLOW_THREADS
 
 		result = libfshfs_data_stream_get_size(
-			  pyfshfs_data_stream->data_stream,
-			  &read_size,
-			  &error );
+		          pyfshfs_data_stream->data_stream,
+		          &read_size,
+		          &error );
 
 		Py_END_ALLOW_THREADS
 
@@ -662,7 +666,7 @@ PyObject *pyfshfs_data_stream_read_buffer_at_offset(
 	if( result == -1 )
 	{
 		pyfshfs_error_fetch_and_raise(
-	         PyExc_RuntimeError,
+		 PyExc_RuntimeError,
 		 "%s: unable to determine if integer object is of type long.",
 		 function );
 
@@ -680,7 +684,7 @@ PyObject *pyfshfs_data_stream_read_buffer_at_offset(
 		if( result == -1 )
 		{
 			pyfshfs_error_fetch_and_raise(
-		         PyExc_RuntimeError,
+			 PyExc_RuntimeError,
 			 "%s: unable to determine if integer object is of type int.",
 			 function );
 
@@ -712,9 +716,9 @@ PyObject *pyfshfs_data_stream_read_buffer_at_offset(
 		Py_BEGIN_ALLOW_THREADS
 
 		result = libfshfs_data_stream_get_size(
-			  pyfshfs_data_stream->data_stream,
-			  &read_size,
-			  &error );
+		          pyfshfs_data_stream->data_stream,
+		          &read_size,
+		          &error );
 
 		Py_END_ALLOW_THREADS
 
@@ -1111,7 +1115,7 @@ PyObject *pyfshfs_data_stream_get_extent_by_index(
 		goto on_error;
 	}
 	tuple_object = PyTuple_New(
-                        3 );
+	                3 );
 
 	integer_object = pyfshfs_integer_signed_new_from_64bit(
 	                  (int64_t) extent_offset );

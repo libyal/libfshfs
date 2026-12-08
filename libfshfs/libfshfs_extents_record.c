@@ -98,7 +98,7 @@ int libfshfs_extents_record_read_data(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_UNSUPPORTED_VALUE,
-		 "%s: unsupported extents record data size: %" PRIzd "\n",
+		 "%s: unsupported extents record data size: %" PRIzu ".",
 		 function,
 		 data_size );
 

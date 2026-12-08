@@ -319,10 +319,10 @@ int fsapfs_test_attribute_record_compare_name_with_utf8_string(
 	 &error );
 
 	result = libfshfs_attribute_record_compare_name_with_utf8_string(
-		  attribute_record,
-		  NULL,
+	          attribute_record,
+	          NULL,
 	          8,
-		  &error );
+	          &error );
 
 	FSHFS_TEST_ASSERT_EQUAL_INT(
 	 "result",
@@ -393,9 +393,9 @@ int fshfs_test_attribute_record_get_utf8_name_size(
 	 &error );
 
 	result = libfshfs_attribute_record_get_utf8_name_size(
-		  attribute_record,
-		  NULL,
-		  &error );
+	          attribute_record,
+	          NULL,
+	          &error );
 
 	FSHFS_TEST_ASSERT_EQUAL_INT(
 	 "result",
@@ -581,10 +581,10 @@ int fsapfs_test_attribute_record_compare_name_with_utf16_string(
 	 &error );
 
 	result = libfshfs_attribute_record_compare_name_with_utf16_string(
-		  attribute_record,
-		  NULL,
+	          attribute_record,
+	          NULL,
 	          8,
-		  &error );
+	          &error );
 
 	FSHFS_TEST_ASSERT_EQUAL_INT(
 	 "result",
@@ -655,9 +655,9 @@ int fshfs_test_attribute_record_get_utf16_name_size(
 	 &error );
 
 	result = libfshfs_attribute_record_get_utf16_name_size(
-		  attribute_record,
-		  NULL,
-		  &error );
+	          attribute_record,
+	          NULL,
+	          &error );
 
 	FSHFS_TEST_ASSERT_EQUAL_INT(
 	 "result",
@@ -795,6 +795,79 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libfshfs_attribute_record_get_fork_descriptor function
+ * Returns 1 if successful or 0 if not
+ */
+int fshfs_test_attribute_record_get_fork_descriptor(
+     libfshfs_attribute_record_t *attribute_record )
+{
+	libcerror_error_t *error                    = NULL;
+	libfshfs_fork_descriptor_t *fork_descriptor = NULL;
+	int result                                  = 0;
+
+	/* Test regular cases
+	 */
+	result = libfshfs_attribute_record_get_fork_descriptor(
+	          attribute_record,
+	          &fork_descriptor,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSHFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libfshfs_attribute_record_get_fork_descriptor(
+	          NULL,
+	          &fork_descriptor,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_attribute_record_get_fork_descriptor(
+	          attribute_record,
+	          NULL,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBFSHFS_DLL_IMPORT ) */
 
 /* The main program
@@ -831,9 +904,11 @@ int main(
 	 "libfshfs_attribute_record_free",
 	 fshfs_test_attribute_record_free );
 
-	/* TODO add tests for libfshfs_attribute_record_read_data */
+	/* TODO add tests for libfshfs_attribute_record_read_data
+	 */
 
-	/* TODO add tests for libfshfs_attribute_record_set_name */
+	/* TODO add tests for libfshfs_attribute_record_set_name
+	 */
 
 #if !defined( __BORLANDC__ ) || ( __BORLANDC__ >= 0x0560 )
 
@@ -903,7 +978,10 @@ int main(
 	 fshfs_test_attribute_record_get_utf16_name,
 	 attribute_record );
 
-	/* TODO add tests for libfshfs_attribute_record_get_fork_descriptor */
+	FSHFS_TEST_RUN_WITH_ARGS(
+	 "libfshfs_attribute_record_get_fork_descriptor",
+	 fshfs_test_attribute_record_get_fork_descriptor,
+	 attribute_record );
 
 	/* Clean up
 	 */

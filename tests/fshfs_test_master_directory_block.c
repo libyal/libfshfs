@@ -655,7 +655,8 @@ int fshfs_test_master_directory_block_read_file_io_handle(
 
 	/* Test data invalid
 	 */
-/* TODO implement */
+/* TODO implement
+ */
 
 	/* Clean up
 	 */
@@ -689,6 +690,524 @@ on_error:
 		libbfio_handle_free(
 		 &file_io_handle,
 		 NULL );
+	}
+	if( master_directory_block != NULL )
+	{
+		libfshfs_master_directory_block_free(
+		 &master_directory_block,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libfshfs_master_directory_block_get_utf8_volume_label_size function
+ * Returns 1 if successful or 0 if not
+ */
+int fshfs_test_master_directory_block_get_utf8_volume_label_size(
+     void )
+{
+	libcerror_error_t *error                                   = NULL;
+	libfshfs_master_directory_block_t *master_directory_block  = NULL;
+	size_t utf8_string_size                                    = 0;
+	int result                                                 = 0;
+
+	/* Initialize test
+	 */
+	result = libfshfs_master_directory_block_initialize(
+	          &master_directory_block,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "master_directory_block",
+	 master_directory_block );
+
+	FSHFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfshfs_master_directory_block_read_data(
+	          master_directory_block,
+	          fshfs_test_master_directory_block_data1,
+	          512,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSHFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test regular cases
+	 */
+	result = libfshfs_master_directory_block_get_utf8_volume_label_size(
+	          master_directory_block,
+	          &utf8_string_size,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSHFS_TEST_ASSERT_EQUAL_SIZE(
+	 "utf8_string_size",
+	 utf8_string_size,
+	 (size_t) 4 );
+
+	FSHFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libfshfs_master_directory_block_get_utf8_volume_label_size(
+	          NULL,
+	          &utf8_string_size,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_master_directory_block_get_utf8_volume_label_size(
+	          master_directory_block,
+	          NULL,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libfshfs_master_directory_block_free(
+	          &master_directory_block,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( master_directory_block != NULL )
+	{
+		libfshfs_master_directory_block_free(
+		 &master_directory_block,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libfshfs_master_directory_block_get_utf8_volume_label function
+ * Returns 1 if successful or 0 if not
+ */
+int fshfs_test_master_directory_block_get_utf8_volume_label(
+     void )
+{
+	uint8_t utf8_string[ 64 ];
+
+	libcerror_error_t *error                                   = NULL;
+	libfshfs_master_directory_block_t *master_directory_block  = NULL;
+	int result                                                 = 0;
+
+	/* Initialize test
+	 */
+	result = libfshfs_master_directory_block_initialize(
+	          &master_directory_block,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfshfs_master_directory_block_read_data(
+	          master_directory_block,
+	          fshfs_test_master_directory_block_data1,
+	          512,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test regular cases
+	 */
+	result = libfshfs_master_directory_block_get_utf8_volume_label(
+	          master_directory_block,
+	          utf8_string,
+	          64,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSHFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libfshfs_master_directory_block_get_utf8_volume_label(
+	          NULL,
+	          utf8_string,
+	          64,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_master_directory_block_get_utf8_volume_label(
+	          master_directory_block,
+	          NULL,
+	          64,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_master_directory_block_get_utf8_volume_label(
+	          master_directory_block,
+	          utf8_string,
+	          0,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libfshfs_master_directory_block_free(
+	          &master_directory_block,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( master_directory_block != NULL )
+	{
+		libfshfs_master_directory_block_free(
+		 &master_directory_block,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libfshfs_master_directory_block_get_utf16_volume_label_size function
+ * Returns 1 if successful or 0 if not
+ */
+int fshfs_test_master_directory_block_get_utf16_volume_label_size(
+     void )
+{
+	libcerror_error_t *error                                   = NULL;
+	libfshfs_master_directory_block_t *master_directory_block  = NULL;
+	size_t utf16_string_size                                   = 0;
+	int result                                                 = 0;
+
+	/* Initialize test
+	 */
+	result = libfshfs_master_directory_block_initialize(
+	          &master_directory_block,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfshfs_master_directory_block_read_data(
+	          master_directory_block,
+	          fshfs_test_master_directory_block_data1,
+	          512,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test regular cases
+	 */
+	result = libfshfs_master_directory_block_get_utf16_volume_label_size(
+	          master_directory_block,
+	          &utf16_string_size,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSHFS_TEST_ASSERT_EQUAL_SIZE(
+	 "utf16_string_size",
+	 utf16_string_size,
+	 (size_t) 4 );
+
+	FSHFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libfshfs_master_directory_block_get_utf16_volume_label_size(
+	          NULL,
+	          &utf16_string_size,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_master_directory_block_get_utf16_volume_label_size(
+	          master_directory_block,
+	          NULL,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libfshfs_master_directory_block_free(
+	          &master_directory_block,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( master_directory_block != NULL )
+	{
+		libfshfs_master_directory_block_free(
+		 &master_directory_block,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libfshfs_master_directory_block_get_utf16_volume_label function
+ * Returns 1 if successful or 0 if not
+ */
+int fshfs_test_master_directory_block_get_utf16_volume_label(
+     void )
+{
+	uint16_t utf16_string[ 64 ];
+
+	libcerror_error_t *error                                   = NULL;
+	libfshfs_master_directory_block_t *master_directory_block  = NULL;
+	int result                                                 = 0;
+
+	/* Initialize test
+	 */
+	result = libfshfs_master_directory_block_initialize(
+	          &master_directory_block,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfshfs_master_directory_block_read_data(
+	          master_directory_block,
+	          fshfs_test_master_directory_block_data1,
+	          512,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test regular cases
+	 */
+	result = libfshfs_master_directory_block_get_utf16_volume_label(
+	          master_directory_block,
+	          utf16_string,
+	          64,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSHFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libfshfs_master_directory_block_get_utf16_volume_label(
+	          NULL,
+	          utf16_string,
+	          64,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_master_directory_block_get_utf16_volume_label(
+	          master_directory_block,
+	          NULL,
+	          64,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_master_directory_block_get_utf16_volume_label(
+	          master_directory_block,
+	          utf16_string,
+	          0,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libfshfs_master_directory_block_free(
+	          &master_directory_block,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
 	}
 	if( master_directory_block != NULL )
 	{
@@ -734,6 +1253,22 @@ int main(
 	 "libfshfs_master_directory_block_read_file_io_handle",
 	 fshfs_test_master_directory_block_read_file_io_handle );
 
+	FSHFS_TEST_RUN(
+	 "libfshfs_master_directory_block_get_utf8_volume_label_size",
+	 fshfs_test_master_directory_block_get_utf8_volume_label_size );
+
+	FSHFS_TEST_RUN(
+	 "libfshfs_master_directory_block_get_utf8_volume_label",
+	 fshfs_test_master_directory_block_get_utf8_volume_label );
+
+	FSHFS_TEST_RUN(
+	 "libfshfs_master_directory_block_get_utf16_volume_label_size",
+	 fshfs_test_master_directory_block_get_utf16_volume_label_size );
+
+	FSHFS_TEST_RUN(
+	 "libfshfs_master_directory_block_get_utf16_volume_label",
+	 fshfs_test_master_directory_block_get_utf16_volume_label );
+
 #endif /* defined( __GNUC__ ) && !defined( LIBFSHFS_DLL_IMPORT ) */
 
 	return( EXIT_SUCCESS );
@@ -743,6 +1278,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBFSHFS_DLL_IMPORT ) */
+#endif
 }
 

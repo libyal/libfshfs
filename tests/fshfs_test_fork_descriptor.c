@@ -570,7 +570,8 @@ int main(
 	 "libfshfs_fork_descriptor_clone",
 	 fshfs_test_fork_descriptor_clone );
 
-	/* TODO: add tests for libfshfs_fork_descriptor_read_data */
+	/* TODO: add tests for libfshfs_fork_descriptor_read_data
+	 */
 
 #endif /* defined( __GNUC__ ) && !defined( LIBFSHFS_DLL_IMPORT ) */
 
@@ -581,6 +582,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBFSHFS_DLL_IMPORT ) */
+#endif
 }
 

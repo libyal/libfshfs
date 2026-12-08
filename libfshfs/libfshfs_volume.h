@@ -25,7 +25,8 @@
 #include <common.h>
 #include <types.h>
 
-/* TODO move these into file_system */
+/* TODO move these into file_system
+ */
 
 #include "libfshfs_btree_file.h"
 #include "libfshfs_directory_entry.h"

@@ -327,7 +327,8 @@ int fshfs_test_btree_file_read_file_io_handle(
 
 	/* Test regular cases
 	 */
-/* TODO implement */
+/* TODO implement
+ */
 
 	/* Test error cases
 	 */
@@ -386,7 +387,8 @@ int fshfs_test_btree_file_read_file_io_handle(
 
 	/* Test data too small
 	 */
-/* TODO implement */
+/* TODO implement
+ */
 
 	/* Clean up
 	 */
@@ -461,9 +463,11 @@ int main(
 	 "libfshfs_btree_file_read_file_io_handle",
 	 fshfs_test_btree_file_read_file_io_handle );
 
-	/* TODO: add tests for libfshfs_btree_file_get_node_by_number */
+	/* TODO: add tests for libfshfs_btree_file_get_node_by_number
+	 */
 
-	/* TODO: add tests for libfshfs_btree_file_get_root_node */
+	/* TODO: add tests for libfshfs_btree_file_get_root_node
+	 */
 
 #endif /* defined( __GNUC__ ) && !defined( LIBFSHFS_DLL_IMPORT ) */
 
@@ -474,6 +478,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBFSHFS_DLL_IMPORT ) */
+#endif
 }
 

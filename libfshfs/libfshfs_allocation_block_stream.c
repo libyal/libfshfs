@@ -58,6 +58,17 @@ int libfshfs_allocation_block_stream_initialize_from_data(
 
 		return( -1 );
 	}
+	if( *allocation_block_stream != NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_VALUE_ALREADY_SET,
+		 "%s: invalid allocation block stream value already set.",
+		 function );
+
+		return( -1 );
+	}
 	if( libfshfs_buffer_data_handle_initialize(
 	     &data_handle,
 	     data,
@@ -159,6 +170,17 @@ int libfshfs_allocation_block_stream_initialize_from_fork_descriptor(
 		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
 		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
 		 "%s: invalid allocation block stream.",
+		 function );
+
+		return( -1 );
+	}
+	if( *allocation_block_stream != NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_VALUE_ALREADY_SET,
+		 "%s: invalid allocation block stream value already set.",
 		 function );
 
 		return( -1 );
@@ -342,8 +364,8 @@ int libfshfs_allocation_block_stream_initialize_from_extents(
 	libfdata_stream_t *safe_allocation_block_stream = NULL;
 	libfshfs_extent_t *extent                       = NULL;
 	static char *function                           = "libfshfs_allocation_block_stream_initialize_from_extents";
+	size64_t data_offset                            = 0;
 	size64_t segment_size                           = 0;
-	off64_t data_offset                             = 0;
 	off64_t segment_offset                          = 0;
 	int extent_index                                = 0;
 	int number_of_extents                           = 0;
@@ -356,6 +378,17 @@ int libfshfs_allocation_block_stream_initialize_from_extents(
 		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
 		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
 		 "%s: invalid allocation block stream.",
+		 function );
+
+		return( -1 );
+	}
+	if( *allocation_block_stream != NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_VALUE_ALREADY_SET,
+		 "%s: invalid allocation block stream value already set.",
 		 function );
 
 		return( -1 );
@@ -378,6 +411,17 @@ int libfshfs_allocation_block_stream_initialize_from_extents(
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
 		 "%s: invalid IO handle - block size value out of bounds.",
+		 function );
+
+		return( -1 );
+	}
+	if( data_size > (size64_t) INT64_MAX )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_VALUE_EXCEEDS_MAXIMUM,
+		 "%s: invalid data size value exceeds maximum.",
 		 function );
 
 		return( -1 );
@@ -501,7 +545,7 @@ int libfshfs_allocation_block_stream_initialize_from_extents(
 		}
 		data_offset += segment_size;
 
-		if( (size64_t) data_offset >= data_size )
+		if( data_offset >= data_size )
 		{
 			break;
 		}
@@ -522,11 +566,12 @@ on_error:
 
 /* Creates an allocation block stream from a compressed stream
  * Make sure the value allocation_block_stream is referencing, is set to NULL
+ * Takes ownership of compressed_allocation_block_stream on success or once transferred to the data handle
  * Returns 1 if successful or -1 on error
  */
 int libfshfs_allocation_block_stream_initialize_from_compressed_stream(
      libfdata_stream_t **allocation_block_stream,
-     libfdata_stream_t *compressed_allocation_block_stream,
+     libfdata_stream_t **compressed_allocation_block_stream,
      size64_t uncompressed_data_size,
      int compression_method,
      libcerror_error_t **error )
@@ -547,9 +592,53 @@ int libfshfs_allocation_block_stream_initialize_from_compressed_stream(
 
 		return( -1 );
 	}
+	if( *allocation_block_stream != NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_VALUE_ALREADY_SET,
+		 "%s: invalid allocation block stream value already set.",
+		 function );
+
+		return( -1 );
+	}
+	if( compressed_allocation_block_stream == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid compressed allocation block stream.",
+		 function );
+
+		return( -1 );
+	}
+	if( *compressed_allocation_block_stream == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid compressed allocation block stream.",
+		 function );
+
+		return( -1 );
+	}
+	if( uncompressed_data_size > (size64_t) INT64_MAX )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_VALUE_EXCEEDS_MAXIMUM,
+		 "%s: invalid uncompressed data size value exceeds maximum.",
+		 function );
+
+		return( -1 );
+	}
 	if( libfshfs_compressed_data_handle_initialize(
 	     &data_handle,
-	     compressed_allocation_block_stream,
+	     *compressed_allocation_block_stream,
 	     uncompressed_data_size,
 	     compression_method,
 	     error ) != 1 )
@@ -563,6 +652,7 @@ int libfshfs_allocation_block_stream_initialize_from_compressed_stream(
 
 		goto on_error;
 	}
+	*compressed_allocation_block_stream = NULL;
 	if( libfdata_stream_initialize(
 	     &safe_allocation_block_stream,
 	     (intptr_t *) data_handle,

@@ -19,8 +19,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#if !defined( _LIBFSHFS_FILE_ENTRY_H )
-#define _LIBFSHFS_FILE_ENTRY_H
+#if !defined( _LIBFSHFS_INTERNAL_FILE_ENTRY_H )
+#define _LIBFSHFS_INTERNAL_FILE_ENTRY_H
 
 #include <common.h>
 #include <types.h>
@@ -468,5 +468,5 @@ int libfshfs_file_entry_get_extent_by_index(
 }
 #endif
 
-#endif /* !defined( _LIBFSHFS_FILE_ENTRY_H ) */
+#endif /* !defined( _LIBFSHFS_INTERNAL_FILE_ENTRY_H ) */
 

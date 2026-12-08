@@ -314,6 +314,18 @@ int libfshfs_btree_node_vector_get_node_by_number(
 
 		return( -1 );
 	}
+	if( ( depth < 0 )
+	 || ( depth >= 9 ) )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_VALUE_OUT_OF_BOUNDS,
+		 "%s: invalid depth value out of bounds.",
+		 function );
+
+		return( -1 );
+	}
 #if defined( HAVE_PROFILER )
 	if( node_vector->io_handle->profiler != NULL )
 	{
@@ -334,7 +346,8 @@ int libfshfs_btree_node_vector_get_node_by_number(
 	}
 #endif /* defined( HAVE_PROFILER ) */
 
-/* TODO move this into node_cache */
+/* TODO move this into node_cache
+ */
 	result = libfcache_cache_get_value_by_identifier(
 	          node_cache->caches[ depth ],
 	          0,

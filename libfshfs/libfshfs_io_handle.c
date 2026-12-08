@@ -195,6 +195,7 @@ int libfshfs_io_handle_free(
 			result = -1;
 		}
 #endif /* defined( HAVE_PROFILER ) */
+
 		memory_free(
 		 *io_handle );
 

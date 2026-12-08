@@ -526,11 +526,14 @@ int main(
 	 "libfshfs_catalog_btree_key_read_data",
 	 fshfs_test_catalog_btree_key_read_data );
 
-	/* TODO: add tests for libfshfs_catalog_btree_key_compare_name */
+	/* TODO: add tests for libfshfs_catalog_btree_key_compare_name
+	 */
 
-	/* TODO: add tests for libfshfs_catalog_btree_key_compare_name_with_utf8_string */
+	/* TODO: add tests for libfshfs_catalog_btree_key_compare_name_with_utf8_string
+	 */
 
-	/* TODO: add tests for libfshfs_catalog_btree_key_compare_name_with_utf16_string */
+	/* TODO: add tests for libfshfs_catalog_btree_key_compare_name_with_utf16_string
+	 */
 
 #endif /* defined( __GNUC__ ) && !defined( LIBFSHFS_DLL_IMPORT ) */
 
@@ -541,6 +544,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBFSHFS_DLL_IMPORT ) */
+#endif
 }
 

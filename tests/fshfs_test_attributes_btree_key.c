@@ -34,9 +34,14 @@
 #include "fshfs_test_unused.h"
 
 #include "../libfshfs/libfshfs_attributes_btree_key.h"
+#include "../libfshfs/libfshfs_libuna.h"
 
 uint8_t fshfs_test_attributes_btree_key_data1[ 12 ] = {
 	0x00, 0x0a, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
+
+uint8_t fshfs_test_attributes_btree_key_data2[ 22 ] = {
+	0x00, 0x14, 0x00, 0x00, 0x00, 0x00, 0x00, 0x10, 0x00, 0x00, 0x00, 0x00,
+	0x00, 0x04, 0x00, 0x74, 0x00, 0x65, 0x00, 0x73, 0x00, 0x74 };
 
 #if defined( __GNUC__ ) && !defined( LIBFSHFS_DLL_IMPORT )
 
@@ -429,6 +434,300 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libfshfs_attributes_btree_key_compare_name_with_utf8_string function
+ * Returns 1 if successful or 0 if not
+ */
+int fshfs_test_attributes_btree_key_compare_name_with_utf8_string(
+     void )
+{
+	libcerror_error_t *error                              = NULL;
+	libfshfs_attributes_btree_key_t *attributes_btree_key = NULL;
+	int result                                            = 0;
+
+	/* Initialize test
+	 */
+	result = libfshfs_attributes_btree_key_initialize(
+	          &attributes_btree_key,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfshfs_attributes_btree_key_read_data(
+	          attributes_btree_key,
+	          fshfs_test_attributes_btree_key_data2,
+	          22,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test regular cases
+	 */
+	result = libfshfs_attributes_btree_key_compare_name_with_utf8_string(
+	          attributes_btree_key,
+	          (uint8_t *) "test",
+	          4,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 LIBUNA_COMPARE_EQUAL );
+
+	FSHFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfshfs_attributes_btree_key_compare_name_with_utf8_string(
+	          attributes_btree_key,
+	          (uint8_t *) "aaaa",
+	          4,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 LIBUNA_COMPARE_LESS );
+
+	FSHFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfshfs_attributes_btree_key_compare_name_with_utf8_string(
+	          attributes_btree_key,
+	          (uint8_t *) "zzzz",
+	          4,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 LIBUNA_COMPARE_GREATER );
+
+	FSHFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libfshfs_attributes_btree_key_compare_name_with_utf8_string(
+	          NULL,
+	          (uint8_t *) "test",
+	          4,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_attributes_btree_key_compare_name_with_utf8_string(
+	          attributes_btree_key,
+	          NULL,
+	          4,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libfshfs_attributes_btree_key_free(
+	          &attributes_btree_key,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( attributes_btree_key != NULL )
+	{
+		libfshfs_attributes_btree_key_free(
+		 &attributes_btree_key,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libfshfs_attributes_btree_key_compare_name_with_utf16_string function
+ * Returns 1 if successful or 0 if not
+ */
+int fshfs_test_attributes_btree_key_compare_name_with_utf16_string(
+     void )
+{
+	uint16_t utf16_equal[ 5 ]                             = { 't', 'e', 's', 't', 0 };
+	uint16_t utf16_less[ 5 ]                              = { 'a', 'a', 'a', 'a', 0 };
+	uint16_t utf16_greater[ 5 ]                           = { 'z', 'z', 'z', 'z', 0 };
+
+	libcerror_error_t *error                              = NULL;
+	libfshfs_attributes_btree_key_t *attributes_btree_key = NULL;
+	int result                                            = 0;
+
+	/* Initialize test
+	 */
+	result = libfshfs_attributes_btree_key_initialize(
+	          &attributes_btree_key,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfshfs_attributes_btree_key_read_data(
+	          attributes_btree_key,
+	          fshfs_test_attributes_btree_key_data2,
+	          22,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test regular cases
+	 */
+	result = libfshfs_attributes_btree_key_compare_name_with_utf16_string(
+	          attributes_btree_key,
+	          utf16_equal,
+	          4,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 LIBUNA_COMPARE_EQUAL );
+
+	FSHFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfshfs_attributes_btree_key_compare_name_with_utf16_string(
+	          attributes_btree_key,
+	          utf16_less,
+	          4,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 LIBUNA_COMPARE_LESS );
+
+	FSHFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfshfs_attributes_btree_key_compare_name_with_utf16_string(
+	          attributes_btree_key,
+	          utf16_greater,
+	          4,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 LIBUNA_COMPARE_GREATER );
+
+	FSHFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libfshfs_attributes_btree_key_compare_name_with_utf16_string(
+	          NULL,
+	          utf16_equal,
+	          4,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_attributes_btree_key_compare_name_with_utf16_string(
+	          attributes_btree_key,
+	          NULL,
+	          4,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libfshfs_attributes_btree_key_free(
+	          &attributes_btree_key,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( attributes_btree_key != NULL )
+	{
+		libfshfs_attributes_btree_key_free(
+		 &attributes_btree_key,
+		 NULL );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBFSHFS_DLL_IMPORT ) */
 
 /* The main program
@@ -460,6 +759,14 @@ int main(
 	 "libfshfs_attributes_btree_key_read_data",
 	 fshfs_test_attributes_btree_key_read_data );
 
+	FSHFS_TEST_RUN(
+	 "libfshfs_attributes_btree_key_compare_name_with_utf8_string",
+	 fshfs_test_attributes_btree_key_compare_name_with_utf8_string );
+
+	FSHFS_TEST_RUN(
+	 "libfshfs_attributes_btree_key_compare_name_with_utf16_string",
+	 fshfs_test_attributes_btree_key_compare_name_with_utf16_string );
+
 #endif /* defined( __GNUC__ ) && !defined( LIBFSHFS_DLL_IMPORT ) */
 
 	return( EXIT_SUCCESS );
@@ -469,6 +776,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBFSHFS_DLL_IMPORT ) */
+#endif
 }
 

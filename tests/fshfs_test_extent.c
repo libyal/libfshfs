@@ -34,6 +34,7 @@
 #include "fshfs_test_unused.h"
 
 #include "../libfshfs/libfshfs_extent.h"
+#include "../libfshfs/libfshfs_io_handle.h"
 
 #if defined( __GNUC__ ) && !defined( LIBFSHFS_DLL_IMPORT )
 
@@ -43,14 +44,14 @@
 int fshfs_test_extent_initialize(
      void )
 {
-	libcerror_error_t *error                    = NULL;
-	libfshfs_extent_t *extent = NULL;
-	int result                                  = 0;
+	libcerror_error_t *error        = NULL;
+	libfshfs_extent_t *extent       = NULL;
+	int result                      = 0;
 
 #if defined( HAVE_FSHFS_TEST_MEMORY )
-	int number_of_malloc_fail_tests             = 1;
-	int number_of_memset_fail_tests             = 1;
-	int test_number                             = 0;
+	int number_of_malloc_fail_tests = 1;
+	int number_of_memset_fail_tests = 1;
+	int test_number                 = 0;
 #endif
 
 	/* Test regular cases
@@ -270,6 +271,216 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libfshfs_extent_get_values function
+ * Returns 1 if successful or 0 if not
+ */
+int fshfs_test_extent_get_values(
+     void )
+{
+	libcerror_error_t *error        = NULL;
+	libfshfs_extent_t *extent       = NULL;
+	libfshfs_io_handle_t *io_handle = NULL;
+	off64_t extent_offset           = 0;
+	size64_t extent_size            = 0;
+	uint32_t extent_flags           = 0;
+	int result                      = 0;
+
+	/* Initialize test
+	 */
+	result = libfshfs_extent_initialize(
+	          &extent,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfshfs_io_handle_initialize(
+	          &io_handle,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	io_handle->block_size    = 4096;
+	extent->block_number     = 10;
+	extent->number_of_blocks = 2;
+
+	/* Test regular cases
+	 */
+	result = libfshfs_extent_get_values(
+	          extent,
+	          io_handle,
+	          &extent_offset,
+	          &extent_size,
+	          &extent_flags,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT64(
+	 "extent_offset",
+	 extent_offset,
+	 (int64_t) ( 10 * 4096 ) );
+
+	FSHFS_TEST_ASSERT_EQUAL_UINT64(
+	 "extent_size",
+	 extent_size,
+	 (uint64_t) ( 2 * 4096 ) );
+
+	FSHFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libfshfs_extent_get_values(
+	          NULL,
+	          io_handle,
+	          &extent_offset,
+	          &extent_size,
+	          &extent_flags,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_extent_get_values(
+	          extent,
+	          NULL,
+	          &extent_offset,
+	          &extent_size,
+	          &extent_flags,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_extent_get_values(
+	          extent,
+	          io_handle,
+	          NULL,
+	          &extent_size,
+	          &extent_flags,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_extent_get_values(
+	          extent,
+	          io_handle,
+	          &extent_offset,
+	          NULL,
+	          &extent_flags,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_extent_get_values(
+	          extent,
+	          io_handle,
+	          &extent_offset,
+	          &extent_size,
+	          NULL,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	io_handle->block_size = 0;
+
+	result = libfshfs_extent_get_values(
+	          extent,
+	          io_handle,
+	          &extent_offset,
+	          &extent_size,
+	          &extent_flags,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libfshfs_io_handle_free(
+	          &io_handle,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfshfs_extent_free(
+	          &extent,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( io_handle != NULL )
+	{
+		libfshfs_io_handle_free(
+		 &io_handle,
+		 NULL );
+	}
+	if( extent != NULL )
+	{
+		libfshfs_extent_free(
+		 &extent,
+		 NULL );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBFSHFS_DLL_IMPORT ) */
 
 /* The main program
@@ -297,6 +508,10 @@ int main(
 	 "libfshfs_extent_free",
 	 fshfs_test_extent_free );
 
+	FSHFS_TEST_RUN(
+	 "libfshfs_extent_get_values",
+	 fshfs_test_extent_get_values );
+
 #endif /* defined( __GNUC__ ) && !defined( LIBFSHFS_DLL_IMPORT ) */
 
 	return( EXIT_SUCCESS );
@@ -306,6 +521,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBFSHFS_DLL_IMPORT ) */
+#endif
 }
 

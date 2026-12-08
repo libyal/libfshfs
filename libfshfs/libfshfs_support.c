@@ -429,7 +429,8 @@ int libfshfs_check_volume_signature_file_io_handle(
 	{
 		return( 1 );
 	}
-	/* TODO also check HFS+/HFSX major version? */
+	/* TODO also check HFS+/HFSX major version?
+	 */
 
 	return( 0 );
 
@@ -438,7 +439,7 @@ on_error:
 	{
 		libbfio_handle_close(
 		 file_io_handle,
-		 error );
+		 NULL );
 	}
 	return( -1 );
 }

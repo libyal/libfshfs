@@ -89,7 +89,12 @@ int libfshfs_btree_node_descriptor_initialize(
 		 "%s: unable to clear B-tree node descriptor.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *btree_node_descriptor );
+
+		*btree_node_descriptor = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 

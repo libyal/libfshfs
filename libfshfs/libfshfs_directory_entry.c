@@ -90,7 +90,12 @@ int libfshfs_directory_entry_initialize(
 		 "%s: unable to clear directory entry.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *directory_entry );
+
+		*directory_entry = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 
@@ -864,16 +869,16 @@ int libfshfs_directory_entry_get_entry_modification_time(
 		if( directory_entry->record_type == LIBFSHFS_RECORD_TYPE_HFSPLUS_DIRECTORY_RECORD )
 		{
 			result = libfshfs_directory_record_get_entry_modification_time(
-				  (libfshfs_directory_record_t *) directory_entry->catalog_record,
-				  hfs_time,
-				  error );
+			          (libfshfs_directory_record_t *) directory_entry->catalog_record,
+			          hfs_time,
+			          error );
 		}
 		else if( directory_entry->record_type == LIBFSHFS_RECORD_TYPE_HFSPLUS_FILE_RECORD )
 		{
 			result = libfshfs_file_record_get_entry_modification_time(
-				  (libfshfs_file_record_t *) directory_entry->catalog_record,
-				  hfs_time,
-				  error );
+			          (libfshfs_file_record_t *) directory_entry->catalog_record,
+			          hfs_time,
+			          error );
 		}
 		if( result != 1 )
 		{
@@ -933,16 +938,16 @@ int libfshfs_directory_entry_get_access_time(
 		if( directory_entry->record_type == LIBFSHFS_RECORD_TYPE_HFSPLUS_DIRECTORY_RECORD )
 		{
 			result = libfshfs_directory_record_get_access_time(
-				  (libfshfs_directory_record_t *) directory_entry->catalog_record,
-				  hfs_time,
-				  error );
+			          (libfshfs_directory_record_t *) directory_entry->catalog_record,
+			          hfs_time,
+			          error );
 		}
 		else if( directory_entry->record_type == LIBFSHFS_RECORD_TYPE_HFSPLUS_FILE_RECORD )
 		{
 			result = libfshfs_file_record_get_access_time(
-				  (libfshfs_file_record_t *) directory_entry->catalog_record,
-				  hfs_time,
-				  error );
+			          (libfshfs_file_record_t *) directory_entry->catalog_record,
+			          hfs_time,
+			          error );
 		}
 		if( result != 1 )
 		{
@@ -1069,16 +1074,16 @@ int libfshfs_directory_entry_get_added_time(
 		if( directory_entry->record_type == LIBFSHFS_RECORD_TYPE_HFSPLUS_DIRECTORY_RECORD )
 		{
 			result = libfshfs_directory_record_get_added_time(
-				  (libfshfs_directory_record_t *) directory_entry->catalog_record,
-				  posix_time,
-				  error );
+			          (libfshfs_directory_record_t *) directory_entry->catalog_record,
+			          posix_time,
+			          error );
 		}
 		else if( directory_entry->record_type == LIBFSHFS_RECORD_TYPE_HFSPLUS_FILE_RECORD )
 		{
 			result = libfshfs_file_record_get_added_time(
-				  (libfshfs_file_record_t *) directory_entry->catalog_record,
-				  posix_time,
-				  error );
+			          (libfshfs_file_record_t *) directory_entry->catalog_record,
+			          posix_time,
+			          error );
 		}
 		if( result == -1 )
 		{

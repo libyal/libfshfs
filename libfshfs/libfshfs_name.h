@@ -25,9 +25,9 @@
 #include <common.h>
 #include <types.h>
 
+#include "libfshfs_extern.h"
 #include "libfshfs_libcerror.h"
 #include "libfshfs_libuna.h"
-#include "libfshfs_extern.h"
 
 #if defined( __cplusplus )
 extern "C" {

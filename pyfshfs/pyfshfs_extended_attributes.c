@@ -155,13 +155,13 @@ PyTypeObject pyfshfs_extended_attributes_type_object = {
  */
 PyObject *pyfshfs_extended_attributes_new(
            PyObject *parent_object,
-           PyObject* (*get_item_by_index)(
+           PyObject *(*get_item_by_index)(
                         PyObject *parent_object,
                         int index ),
            int number_of_items )
 {
 	pyfshfs_extended_attributes_t *sequence_object = NULL;
-	static char *function                           = "pyfshfs_extended_attributes_new";
+	static char *function                          = "pyfshfs_extended_attributes_new";
 
 	if( parent_object == NULL )
 	{

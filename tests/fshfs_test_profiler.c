@@ -46,7 +46,7 @@ int fshfs_test_profiler_initialize(
      void )
 {
 	libcerror_error_t *error        = NULL;
-	libfshfs_profiler_t *profiler  = NULL;
+	libfshfs_profiler_t *profiler   = NULL;
 	int result                      = 0;
 
 #if defined( HAVE_FSHFS_TEST_MEMORY )
@@ -341,15 +341,18 @@ int main(
 	 "libfshfs_profiler_free",
 	 fshfs_test_profiler_free );
 
-	/* TODO: add tests for libfshfs_profiler_open */
+	/* TODO: add tests for libfshfs_profiler_open
+	 */
 
 	FSHFS_TEST_RUN(
 	 "libfshfs_profiler_close",
 	 fshfs_test_profiler_close );
 
-	/* TODO: add tests for libfshfs_profiler_start_timing */
+	/* TODO: add tests for libfshfs_profiler_start_timing
+	 */
 
-	/* TODO: add tests for libfshfs_profiler_stop_timing */
+	/* TODO: add tests for libfshfs_profiler_stop_timing
+	 */
 
 #endif /* defined( __GNUC__ ) && !defined( LIBFSHFS_DLL_IMPORT ) */
 

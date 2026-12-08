@@ -80,6 +80,17 @@ int libfshfs_compressed_data_handle_initialize(
 
 		return( -1 );
 	}
+	if( uncompressed_data_size > (size64_t) INT64_MAX )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_VALUE_EXCEEDS_MAXIMUM,
+		 "%s: invalid uncompressed data size value exceeds maximum.",
+		 function );
+
+		return( -1 );
+	}
 	if( ( compression_method != LIBFSHFS_COMPRESSION_METHOD_DEFLATE )
 	 && ( compression_method != LIBFSHFS_COMPRESSION_METHOD_LZFSE )
 	 && ( compression_method != LIBFSHFS_COMPRESSION_METHOD_LZVN )
@@ -843,7 +854,7 @@ on_error:
  */
 ssize_t libfshfs_compressed_data_handle_read_segment_data(
          libfshfs_compressed_data_handle_t *data_handle,
-         intptr_t *file_io_handle,
+         intptr_t *file_io_handle LIBFSHFS_ATTRIBUTE_UNUSED,
          int segment_index,
          int segment_file_index LIBFSHFS_ATTRIBUTE_UNUSED,
          uint8_t *segment_data,

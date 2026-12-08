@@ -23,9 +23,9 @@
 #include <byte_stream.h>
 #include <types.h>
 
-#include "libfshfs_definitions.h"
 #include "libfshfs_btree_file.h"
 #include "libfshfs_btree_node_cache.h"
+#include "libfshfs_definitions.h"
 #include "libfshfs_extent.h"
 #include "libfshfs_extents_btree_file.h"
 #include "libfshfs_extents_btree_key.h"
@@ -250,7 +250,8 @@ int libfshfs_extents_btree_file_get_extents_from_record_data(
 
 		return( -1 );
 	}
-/* TODO add classic HFS support extents_data_size = 12; */
+/* TODO add classic HFS support extents_data_size = 12;
+ */
 	extents_data_size = 64;
 
 	if( node_key->record_data_size < extents_data_size )
@@ -555,7 +556,7 @@ int libfshfs_extents_btree_file_get_extents_from_branch_node(
 	libfshfs_btree_node_t *sub_node             = NULL;
 	libfshfs_extents_btree_key_t *last_node_key = NULL;
 	libfshfs_extents_btree_key_t *node_key      = NULL;
-	static char *function                       = "libfshfs_extents_btree_file_get_extents_from_node";
+	static char *function                       = "libfshfs_extents_btree_file_get_extents_from_branch_node";
 	uint32_t sub_node_number                    = 0;
 	uint16_t record_index                       = 0;
 	uint8_t node_type                           = 0;

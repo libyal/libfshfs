@@ -93,7 +93,12 @@ int libfshfs_file_record_initialize(
 		 "%s: unable to clear file record.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *file_record );
+
+		*file_record = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 
@@ -367,7 +372,7 @@ int libfshfs_file_record_read_data(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_UNSUPPORTED_VALUE,
-		 "%s: unsupported record type: 0x%04" PRIx16 "\n",
+		 "%s: unsupported record type: 0x%04" PRIx16 ".",
 		 function,
 		 record_type );
 

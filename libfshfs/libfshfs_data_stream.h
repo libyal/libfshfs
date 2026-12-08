@@ -19,8 +19,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#if !defined( _LIBFSHFS_DATA_STREAM_H )
-#define _LIBFSHFS_DATA_STREAM_H
+#if !defined( _LIBFSHFS_INTERNAL_DATA_STREAM_H )
+#define _LIBFSHFS_INTERNAL_DATA_STREAM_H
 
 #include <common.h>
 #include <types.h>
@@ -135,5 +135,5 @@ int libfshfs_data_stream_get_extent_by_index(
 }
 #endif
 
-#endif /* !defined( _LIBFSHFS_DATA_STREAM_H ) */
+#endif /* !defined( _LIBFSHFS_INTERNAL_DATA_STREAM_H ) */
 

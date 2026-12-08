@@ -34,8 +34,8 @@
 #include "fshfstools_libcnotify.h"
 #include "fshfstools_libfdatetime.h"
 #include "fshfstools_libfguid.h"
-#include "fshfstools_libhmac.h"
 #include "fshfstools_libfshfs.h"
+#include "fshfstools_libhmac.h"
 #include "fshfstools_libuna.h"
 #include "info_handle.h"
 
@@ -227,7 +227,12 @@ int info_handle_initialize(
 		 "%s: unable to clear info handle.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *info_handle );
+
+		*info_handle = NULL;
+
+		return( -1 );
 	}
 	if( libbfio_file_range_initialize(
 	     &( ( *info_handle )->input_file_io_handle ),
@@ -1055,18 +1060,18 @@ int info_handle_hfs_time_value_fprint(
 		}
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 		result = libfdatetime_hfs_time_copy_to_utf16_string(
-			  hfs_time,
-			  (uint16_t *) date_time_string,
-			  32,
-			  LIBFDATETIME_STRING_FORMAT_TYPE_CTIME | LIBFDATETIME_STRING_FORMAT_FLAG_DATE_TIME,
-			  error );
+		          hfs_time,
+		          (uint16_t *) date_time_string,
+		          32,
+		          LIBFDATETIME_STRING_FORMAT_TYPE_CTIME | LIBFDATETIME_STRING_FORMAT_FLAG_DATE_TIME,
+		          error );
 #else
 		result = libfdatetime_hfs_time_copy_to_utf8_string(
-			  hfs_time,
-			  (uint8_t *) date_time_string,
-			  32,
-			  LIBFDATETIME_STRING_FORMAT_TYPE_CTIME | LIBFDATETIME_STRING_FORMAT_FLAG_DATE_TIME,
-			  error );
+		          hfs_time,
+		          (uint8_t *) date_time_string,
+		          32,
+		          LIBFDATETIME_STRING_FORMAT_TYPE_CTIME | LIBFDATETIME_STRING_FORMAT_FLAG_DATE_TIME,
+		          error );
 #endif
 		if( result != 1 )
 		{
@@ -1079,7 +1084,8 @@ int info_handle_hfs_time_value_fprint(
 
 			goto on_error;
 		}
-/* TODO handle HFS local time */
+/* TODO handle HFS local time
+ */
 		fprintf(
 		 info_handle->notify_stream,
 		 "%s: %" PRIs_SYSTEM " UTC\n",
@@ -1177,18 +1183,18 @@ int info_handle_posix_time_in_seconds_value_fprint(
 		}
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 		result = libfdatetime_posix_time_copy_to_utf16_string(
-			  posix_time,
-			  (uint16_t *) date_time_string,
-			  32,
-			  LIBFDATETIME_STRING_FORMAT_TYPE_CTIME | LIBFDATETIME_STRING_FORMAT_FLAG_DATE_TIME,
-			  error );
+		          posix_time,
+		          (uint16_t *) date_time_string,
+		          32,
+		          LIBFDATETIME_STRING_FORMAT_TYPE_CTIME | LIBFDATETIME_STRING_FORMAT_FLAG_DATE_TIME,
+		          error );
 #else
 		result = libfdatetime_posix_time_copy_to_utf8_string(
-			  posix_time,
-			  (uint8_t *) date_time_string,
-			  32,
-			  LIBFDATETIME_STRING_FORMAT_TYPE_CTIME | LIBFDATETIME_STRING_FORMAT_FLAG_DATE_TIME,
-			  error );
+		          posix_time,
+		          (uint8_t *) date_time_string,
+		          32,
+		          LIBFDATETIME_STRING_FORMAT_TYPE_CTIME | LIBFDATETIME_STRING_FORMAT_FLAG_DATE_TIME,
+		          error );
 #endif
 		if( result != 1 )
 		{
@@ -1417,7 +1423,8 @@ int info_handle_file_entry_value_with_name_fprint(
 
 		goto on_error;
 	}
-/* TODO move into function */
+/* TODO move into function
+ */
 	if( ( file_mode & 0x0001 ) != 0 )
 	{
 		file_mode_string[ 9 ] = 'x';
@@ -2623,7 +2630,8 @@ int info_handle_file_entry_fprint_by_identifier(
 	else
 */
 	{
-/* TODO implement is allocated */
+/* TODO implement is allocated
+ */
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 		result = libfshfs_file_entry_get_utf16_name_size(
 		          file_entry,
@@ -3094,7 +3102,8 @@ int info_handle_volume_fprint(
 	 info_handle->notify_stream,
 	 "\n" );
 
-/* TODO print more info */
+/* TODO print more info
+ */
 
 	fprintf(
 	 info_handle->notify_stream,

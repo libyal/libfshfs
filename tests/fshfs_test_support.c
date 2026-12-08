@@ -278,6 +278,22 @@ int fshfs_test_check_volume_signature(
 	libcerror_error_free(
 	 &error );
 
+	result = libfshfs_check_volume_signature(
+	          "nonexistent_fshfs_test_volume_file",
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
 	if( source != NULL )
 	{
 #if defined( HAVE_FSHFS_TEST_MEMORY )
@@ -388,6 +404,22 @@ int fshfs_test_check_volume_signature_wide(
 
 	result = libfshfs_check_volume_signature_wide(
 	          L"",
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_check_volume_signature_wide(
+	          L"nonexistent_fshfs_test_volume_file",
 	          &error );
 
 	FSHFS_TEST_ASSERT_EQUAL_INT(
@@ -696,6 +728,111 @@ int fshfs_test_check_volume_signature_file_io_handle(
 	 "error",
 	 error );
 
+	/* Test check volume signature with HFS signature ("BD")
+	 */
+	empty_block[ 1024 ] = 'B';
+	empty_block[ 1025 ] = 'D';
+
+	result = libbfio_memory_range_initialize(
+	          &file_io_handle,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "file_io_handle",
+	 file_io_handle );
+
+	FSHFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libbfio_memory_range_set(
+	          file_io_handle,
+	          empty_block,
+	          sizeof( uint8_t ) * 8192,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSHFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test with unopened file IO handle
+	 */
+	result = libfshfs_check_volume_signature_file_io_handle(
+	          file_io_handle,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSHFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test check volume signature with HFS+ signature ("H+")
+	 */
+	empty_block[ 1024 ] = 'H';
+	empty_block[ 1025 ] = '+';
+
+	result = libfshfs_check_volume_signature_file_io_handle(
+	          file_io_handle,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSHFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test check volume signature with HFSX signature ("HX")
+	 */
+	empty_block[ 1024 ] = 'H';
+	empty_block[ 1025 ] = 'X';
+
+	result = libfshfs_check_volume_signature_file_io_handle(
+	          file_io_handle,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSHFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libbfio_handle_free(
+	          &file_io_handle,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSHFS_TEST_ASSERT_IS_NULL(
+	 "file_io_handle",
+	 file_io_handle );
+
+	FSHFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
 	return( 1 );
 
 on_error:
@@ -775,9 +912,9 @@ int main(
 		 result,
 		 1 );
 
-	        FSHFS_TEST_ASSERT_IS_NULL(
-	         "error",
-	         error );
+		FSHFS_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
 	}
 	FSHFS_TEST_RUN(
 	 "libfshfs_get_version",
@@ -796,8 +933,7 @@ int main(
 	 fshfs_test_set_codepage );
 
 #if !defined( __BORLANDC__ ) || ( __BORLANDC__ >= 0x0560 )
-	if( ( source != NULL )
-	 && ( volume_offset == 0 ) )
+	if( volume_offset == 0 )
 	{
 		FSHFS_TEST_RUN_WITH_ARGS(
 		 "libfshfs_check_volume_signature",

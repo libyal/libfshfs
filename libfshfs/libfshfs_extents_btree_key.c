@@ -88,7 +88,12 @@ int libfshfs_extents_btree_key_initialize(
 		 "%s: unable to clear extents B-tree key.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *extents_btree_key );
+
+		*extents_btree_key = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 
@@ -182,13 +187,12 @@ int libfshfs_extents_btree_key_read_data(
 
 		return( -1 );
 	}
-	{
-		additional_size = 2;
+	additional_size = 2;
 
-		byte_stream_copy_to_uint16_big_endian(
-		 ( (fshfs_extents_index_key_hfsplus_t *) data )->data_size,
-		 key_data_size );
-	}
+	byte_stream_copy_to_uint16_big_endian(
+	 ( (fshfs_extents_index_key_hfsplus_t *) data )->data_size,
+	 key_data_size );
+
 /* TODO add legacy HFS support
 	else
 	{

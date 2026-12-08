@@ -34,8 +34,19 @@
 #include "fshfs_test_unused.h"
 
 #include "../libfshfs/libfshfs_btree_node.h"
+#include "../libfshfs/libfshfs_definitions.h"
 
 #if defined( __GNUC__ ) && !defined( LIBFSHFS_DLL_IMPORT )
+
+uint8_t fshfs_test_btree_node_leaf_data[ 32 ] = {
+	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xff, 0x00, 0x00, 0x02, 0x00, 0x00,
+	0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88, 0x00, 0x00, 0x00, 0x00,
+	0x00, 0x16, 0x00, 0x12, 0x00, 0x0e };
+
+uint8_t fshfs_test_btree_node_index_data[ 32 ] = {
+	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x01, 0x00, 0x00,
+	0xaa, 0xbb, 0xcc, 0xdd, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+	0x00, 0x00, 0x00, 0x12, 0x00, 0x0e };
 
 /* Tests the libfshfs_btree_node_initialize function
  * Returns 1 if successful or 0 if not
@@ -292,6 +303,393 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libfshfs_btree_node_read_data and accessor functions
+ * Returns 1 if successful or 0 if not
+ */
+int fshfs_test_btree_node_read_data(
+     void )
+{
+	const uint8_t *record_data               = NULL;
+	libcerror_error_t *error                 = NULL;
+	libfshfs_btree_node_t *btree_node        = NULL;
+	libfshfs_btree_node_record_t *record     = NULL;
+	size_t record_data_size                  = 0;
+	uint8_t node_type                        = 0;
+	int result                               = 0;
+
+	/* Initialize test
+	 */
+	result = libfshfs_btree_node_initialize(
+	          &btree_node,
+	          32,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test leaf node read_data
+	 */
+	result = libfshfs_btree_node_read_data(
+	          btree_node,
+	          fshfs_test_btree_node_leaf_data,
+	          32,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSHFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfshfs_btree_node_is_leaf_node(
+	          btree_node,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfshfs_btree_node_is_branch_node(
+	          btree_node,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	result = libfshfs_btree_node_get_node_type(
+	          btree_node,
+	          &node_type,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSHFS_TEST_ASSERT_EQUAL_UINT8(
+	 "node_type",
+	 node_type,
+	 LIBFSHFS_BTREE_NODE_TYPE_LEAF_NODE );
+
+	result = libfshfs_btree_node_get_record_by_index(
+	          btree_node,
+	          0,
+	          &record,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "record",
+	 record );
+
+	result = libfshfs_btree_node_get_record_data_by_index(
+	          btree_node,
+	          0,
+	          &record_data,
+	          &record_data_size,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "record_data",
+	 record_data );
+
+	FSHFS_TEST_ASSERT_EQUAL_SIZE(
+	 "record_data_size",
+	 record_data_size,
+	 (size_t) 12 );
+
+	result = libfshfs_btree_node_get_record_data_by_index(
+	          btree_node,
+	          1,
+	          &record_data,
+	          &record_data_size,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSHFS_TEST_ASSERT_EQUAL_SIZE(
+	 "record_data_size",
+	 record_data_size,
+	 (size_t) 8 );
+
+	/* Test error cases
+	 */
+	result = libfshfs_btree_node_is_branch_node(
+	          NULL,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_btree_node_is_leaf_node(
+	          NULL,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_btree_node_get_node_type(
+	          NULL,
+	          &node_type,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_btree_node_get_node_type(
+	          btree_node,
+	          NULL,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_btree_node_get_record_by_index(
+	          NULL,
+	          0,
+	          &record,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_btree_node_get_record_by_index(
+	          btree_node,
+	          0,
+	          NULL,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_btree_node_get_record_data_by_index(
+	          NULL,
+	          0,
+	          &record_data,
+	          &record_data_size,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_btree_node_get_record_data_by_index(
+	          btree_node,
+	          0,
+	          NULL,
+	          &record_data_size,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_btree_node_get_record_data_by_index(
+	          btree_node,
+	          0,
+	          &record_data,
+	          NULL,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_btree_node_get_record_data_by_index(
+	          btree_node,
+	          99,
+	          &record_data,
+	          &record_data_size,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_btree_node_read_data(
+	          NULL,
+	          fshfs_test_btree_node_leaf_data,
+	          32,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_btree_node_read_data(
+	          btree_node,
+	          NULL,
+	          32,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_btree_node_read_data(
+	          btree_node,
+	          fshfs_test_btree_node_leaf_data,
+	          0,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_btree_node_free(
+	          &btree_node,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test index/branch node
+	 */
+	result = libfshfs_btree_node_initialize(
+	          &btree_node,
+	          32,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfshfs_btree_node_read_data(
+	          btree_node,
+	          fshfs_test_btree_node_index_data,
+	          32,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfshfs_btree_node_is_branch_node(
+	          btree_node,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfshfs_btree_node_is_leaf_node(
+	          btree_node,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	result = libfshfs_btree_node_free(
+	          &btree_node,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( btree_node != NULL )
+	{
+		libfshfs_btree_node_free(
+		 &btree_node,
+		 NULL );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBFSHFS_DLL_IMPORT ) */
 
 /* The main program
@@ -319,17 +717,9 @@ int main(
 	 "libfshfs_btree_node_free",
 	 fshfs_test_btree_node_free );
 
-	/* TODO: add tests for libfshfs_btree_node_record_initialize */
-
-	/* TODO: add tests for libfshfs_btree_node_record_free */
-
-	/* TODO: add tests for libfshfs_btree_node_get_record_data_by_index */
-
-	/* TODO: add tests for libfshfs_btree_node_read */
-
-	/* TODO: add tests for libfshfs_btree_node_read_descriptor */
-
-	/* TODO: add tests for libfshfs_btree_node_read_element_data */
+	FSHFS_TEST_RUN(
+	 "libfshfs_btree_node_read_data",
+	 fshfs_test_btree_node_read_data );
 
 #endif /* defined( __GNUC__ ) && !defined( LIBFSHFS_DLL_IMPORT ) */
 
@@ -340,6 +730,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBFSHFS_DLL_IMPORT ) */
+#endif
 }
 

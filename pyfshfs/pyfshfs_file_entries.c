@@ -155,7 +155,7 @@ PyTypeObject pyfshfs_file_entries_type_object = {
  */
 PyObject *pyfshfs_file_entries_new(
            PyObject *parent_object,
-           PyObject* (*get_item_by_index)(
+           PyObject *(*get_item_by_index)(
                         PyObject *parent_object,
                         int index ),
            int number_of_items )

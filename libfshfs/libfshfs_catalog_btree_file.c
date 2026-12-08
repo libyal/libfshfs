@@ -149,7 +149,7 @@ int libfshfs_catalog_btree_file_get_key_from_node_by_index(
 		if( ( is_leaf_node != 0 )
 		 && ( io_handle->file_system_type == LIBFSHFS_FILE_SYSTEM_TYPE_HFS )
 		 && ( ( data_offset % 2 ) != 0 )
-		 && ( ( data_offset + 1 ) < node_record->data_size ) )
+		 && ( ( safe_node_key->data_size + 1 ) < node_record->data_size ) )
 		{
 			/* The HFS catalog index key of a leaf node can contain alignment padding data
 			 * that is not included in the key data size.
@@ -768,15 +768,15 @@ int libfshfs_catalog_btree_file_get_thread_record_from_branch_node(
 			if( node_type == LIBFSHFS_BTREE_NODE_TYPE_INDEX_NODE )
 			{
 				result = libfshfs_catalog_btree_file_get_thread_record_from_branch_node(
-					  btree_file,
-					  io_handle,
-					  file_io_handle,
-					  node_cache,
-					  sub_node,
-					  identifier,
-					  thread_record,
-					  recursion_depth + 1,
-					  error );
+				          btree_file,
+				          io_handle,
+				          file_io_handle,
+				          node_cache,
+				          sub_node,
+				          identifier,
+				          thread_record,
+				          recursion_depth + 1,
+				          error );
 			}
 			else if( node_type == LIBFSHFS_BTREE_NODE_TYPE_LEAF_NODE )
 			{
@@ -2665,137 +2665,140 @@ int libfshfs_catalog_btree_file_get_directory_entry_by_utf8_path(
 			goto on_error;
 		}
 	}
-	else while( utf8_string_index < utf8_string_length )
+	else
 	{
-		utf8_string_segment        = &( utf8_string[ utf8_string_index ] );
-		utf8_string_segment_length = utf8_string_index;
-
 		while( utf8_string_index < utf8_string_length )
 		{
-			if( libuna_unicode_character_copy_from_utf8(
-			     &unicode_character,
-			     utf8_string,
-			     utf8_string_length,
-			     &utf8_string_index,
-			     error ) != 1 )
-			{
-				libcerror_error_set(
-				 error,
-				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-				 LIBCERROR_RUNTIME_ERROR_COPY_FAILED,
-				 "%s: unable to copy UTF-8 string to Unicode character.",
-				 function );
+			utf8_string_segment        = &( utf8_string[ utf8_string_index ] );
+			utf8_string_segment_length = utf8_string_index;
 
-				goto on_error;
-			}
-			if( ( unicode_character == (libuna_unicode_character_t) LIBFSHFS_SEPARATOR )
-			 || ( unicode_character == 0 ) )
+			while( utf8_string_index < utf8_string_length )
 			{
-				utf8_string_segment_length += 1;
-
-				break;
-			}
-		}
-		utf8_string_segment_length = utf8_string_index - utf8_string_segment_length;
-
-		if( utf8_string_segment_length == 0 )
-		{
-			result = 0;
-		}
-		else
-		{
-			if( safe_directory_entry != NULL )
-			{
-				if( libfshfs_directory_entry_free(
-				     &safe_directory_entry,
+				if( libuna_unicode_character_copy_from_utf8(
+				     &unicode_character,
+				     utf8_string,
+				     utf8_string_length,
+				     &utf8_string_index,
 				     error ) != 1 )
 				{
 					libcerror_error_set(
 					 error,
 					 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-					 LIBCERROR_RUNTIME_ERROR_FINALIZE_FAILED,
-					 "%s: unable to free directory entry.",
+					 LIBCERROR_RUNTIME_ERROR_COPY_FAILED,
+					 "%s: unable to copy UTF-8 string to Unicode character.",
 					 function );
 
 					goto on_error;
 				}
+				if( ( unicode_character == (libuna_unicode_character_t) LIBFSHFS_SEPARATOR )
+				 || ( unicode_character == 0 ) )
+				{
+					utf8_string_segment_length += 1;
+
+					break;
+				}
 			}
-			if( libfshfs_name_calculate_hash_utf8_string(
-			     utf8_string_segment,
-			     utf8_string_segment_length,
-			     use_case_folding,
-			     &segment_name_hash,
+			utf8_string_segment_length = utf8_string_index - utf8_string_segment_length;
+
+			if( utf8_string_segment_length == 0 )
+			{
+				result = 0;
+			}
+			else
+			{
+				if( safe_directory_entry != NULL )
+				{
+					if( libfshfs_directory_entry_free(
+					     &safe_directory_entry,
+					     error ) != 1 )
+					{
+						libcerror_error_set(
+						 error,
+						 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+						 LIBCERROR_RUNTIME_ERROR_FINALIZE_FAILED,
+						 "%s: unable to free directory entry.",
+						 function );
+
+						goto on_error;
+					}
+				}
+				if( libfshfs_name_calculate_hash_utf8_string(
+				     utf8_string_segment,
+				     utf8_string_segment_length,
+				     use_case_folding,
+				     &segment_name_hash,
+				     error ) != 1 )
+				{
+					libcerror_error_set(
+					 error,
+					 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+					 LIBCERROR_RUNTIME_ERROR_GENERIC,
+					 "%s: unable to calculate name hash.",
+					 function );
+
+					goto on_error;
+				}
+				if( node_type == LIBFSHFS_BTREE_NODE_TYPE_INDEX_NODE )
+				{
+					result = libfshfs_catalog_btree_file_get_directory_entry_from_branch_node_by_utf8_name(
+					          btree_file,
+					          io_handle,
+					          file_io_handle,
+					          node_cache,
+					          root_node,
+					          lookup_identifier,
+					          segment_name_hash,
+					          utf8_string_segment,
+					          utf8_string_segment_length,
+					          use_case_folding,
+					          &safe_directory_entry,
+					          1,
+					          error );
+				}
+				else if( node_type == LIBFSHFS_BTREE_NODE_TYPE_LEAF_NODE )
+				{
+					result = libfshfs_catalog_btree_file_get_directory_entry_from_leaf_node_by_utf8_name(
+					          btree_file,
+					          io_handle,
+					          root_node,
+					          lookup_identifier,
+					          segment_name_hash,
+					          utf8_string_segment,
+					          utf8_string_segment_length,
+					          use_case_folding,
+					          &safe_directory_entry,
+					          error );
+				}
+			}
+			if( result == -1 )
+			{
+				libcerror_error_set(
+				 error,
+				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+				 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+				 "%s: unable to retrieve directory entry by name.",
+				 function );
+
+				goto on_error;
+			}
+			else if( result == 0 )
+			{
+				break;
+			}
+			if( libfshfs_directory_entry_get_identifier(
+			     safe_directory_entry,
+			     &lookup_identifier,
 			     error ) != 1 )
 			{
 				libcerror_error_set(
 				 error,
 				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-				 LIBCERROR_RUNTIME_ERROR_GENERIC,
-				 "%s: unable to calculate name hash.",
+				 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+				 "%s: unable to retrieve directory entry identifier.",
 				 function );
 
 				goto on_error;
 			}
-			if( node_type == LIBFSHFS_BTREE_NODE_TYPE_INDEX_NODE )
-			{
-				result = libfshfs_catalog_btree_file_get_directory_entry_from_branch_node_by_utf8_name(
-					  btree_file,
-					  io_handle,
-					  file_io_handle,
-					  node_cache,
-					  root_node,
-					  lookup_identifier,
-					  segment_name_hash,
-					  utf8_string_segment,
-					  utf8_string_segment_length,
-					  use_case_folding,
-					  &safe_directory_entry,
-					  1,
-					  error );
-			}
-			else if( node_type == LIBFSHFS_BTREE_NODE_TYPE_LEAF_NODE )
-			{
-				result = libfshfs_catalog_btree_file_get_directory_entry_from_leaf_node_by_utf8_name(
-					  btree_file,
-					  io_handle,
-					  root_node,
-					  lookup_identifier,
-					  segment_name_hash,
-					  utf8_string_segment,
-					  utf8_string_segment_length,
-					  use_case_folding,
-					  &safe_directory_entry,
-					  error );
-			}
-		}
-		if( result == -1 )
-		{
-			libcerror_error_set(
-			 error,
-			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-			 "%s: unable to retrieve directory entry by name.",
-			 function );
-
-			goto on_error;
-		}
-		else if( result == 0 )
-		{
-			break;
-		}
-		if( libfshfs_directory_entry_get_identifier(
-		     safe_directory_entry,
-		     &lookup_identifier,
-		     error ) != 1 )
-		{
-			libcerror_error_set(
-			 error,
-			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-			 "%s: unable to retrieve directory entry identifier.",
-			 function );
-
-			goto on_error;
 		}
 	}
 	if( result != 0 )
@@ -3628,137 +3631,140 @@ int libfshfs_catalog_btree_file_get_directory_entry_by_utf16_path(
 			goto on_error;
 		}
 	}
-	else while( utf16_string_index < utf16_string_length )
+	else
 	{
-		utf16_string_segment        = &( utf16_string[ utf16_string_index ] );
-		utf16_string_segment_length = utf16_string_index;
-
 		while( utf16_string_index < utf16_string_length )
 		{
-			if( libuna_unicode_character_copy_from_utf16(
-			     &unicode_character,
-			     utf16_string,
-			     utf16_string_length,
-			     &utf16_string_index,
-			     error ) != 1 )
-			{
-				libcerror_error_set(
-				 error,
-				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-				 LIBCERROR_RUNTIME_ERROR_COPY_FAILED,
-				 "%s: unable to copy UTF-16 string to Unicode character.",
-				 function );
+			utf16_string_segment        = &( utf16_string[ utf16_string_index ] );
+			utf16_string_segment_length = utf16_string_index;
 
-				goto on_error;
-			}
-			if( ( unicode_character == (libuna_unicode_character_t) LIBFSHFS_SEPARATOR )
-			 || ( unicode_character == 0 ) )
+			while( utf16_string_index < utf16_string_length )
 			{
-				utf16_string_segment_length += 1;
-
-				break;
-			}
-		}
-		utf16_string_segment_length = utf16_string_index - utf16_string_segment_length;
-
-		if( utf16_string_segment_length == 0 )
-		{
-			result = 0;
-		}
-		else
-		{
-			if( safe_directory_entry != NULL )
-			{
-				if( libfshfs_directory_entry_free(
-				     &safe_directory_entry,
+				if( libuna_unicode_character_copy_from_utf16(
+				     &unicode_character,
+				     utf16_string,
+				     utf16_string_length,
+				     &utf16_string_index,
 				     error ) != 1 )
 				{
 					libcerror_error_set(
 					 error,
 					 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-					 LIBCERROR_RUNTIME_ERROR_FINALIZE_FAILED,
-					 "%s: unable to free directory entry.",
+					 LIBCERROR_RUNTIME_ERROR_COPY_FAILED,
+					 "%s: unable to copy UTF-16 string to Unicode character.",
 					 function );
 
 					goto on_error;
 				}
+				if( ( unicode_character == (libuna_unicode_character_t) LIBFSHFS_SEPARATOR )
+				 || ( unicode_character == 0 ) )
+				{
+					utf16_string_segment_length += 1;
+
+					break;
+				}
 			}
-			if( libfshfs_name_calculate_hash_utf16_string(
-			     utf16_string_segment,
-			     utf16_string_segment_length,
-			     use_case_folding,
-			     &segment_name_hash,
+			utf16_string_segment_length = utf16_string_index - utf16_string_segment_length;
+
+			if( utf16_string_segment_length == 0 )
+			{
+				result = 0;
+			}
+			else
+			{
+				if( safe_directory_entry != NULL )
+				{
+					if( libfshfs_directory_entry_free(
+					     &safe_directory_entry,
+					     error ) != 1 )
+					{
+						libcerror_error_set(
+						 error,
+						 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+						 LIBCERROR_RUNTIME_ERROR_FINALIZE_FAILED,
+						 "%s: unable to free directory entry.",
+						 function );
+
+						goto on_error;
+					}
+				}
+				if( libfshfs_name_calculate_hash_utf16_string(
+				     utf16_string_segment,
+				     utf16_string_segment_length,
+				     use_case_folding,
+				     &segment_name_hash,
+				     error ) != 1 )
+				{
+					libcerror_error_set(
+					 error,
+					 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+					 LIBCERROR_RUNTIME_ERROR_GENERIC,
+					 "%s: unable to calculate name hash.",
+					 function );
+
+					goto on_error;
+				}
+				if( node_type == LIBFSHFS_BTREE_NODE_TYPE_INDEX_NODE )
+				{
+					result = libfshfs_catalog_btree_file_get_directory_entry_from_branch_node_by_utf16_name(
+					          btree_file,
+					          io_handle,
+					          file_io_handle,
+					          node_cache,
+					          root_node,
+					          lookup_identifier,
+					          segment_name_hash,
+					          utf16_string_segment,
+					          utf16_string_segment_length,
+					          use_case_folding,
+					          &safe_directory_entry,
+					          1,
+					          error );
+				}
+				else if( node_type == LIBFSHFS_BTREE_NODE_TYPE_LEAF_NODE )
+				{
+					result = libfshfs_catalog_btree_file_get_directory_entry_from_leaf_node_by_utf16_name(
+					          btree_file,
+					          io_handle,
+					          root_node,
+					          lookup_identifier,
+					          segment_name_hash,
+					          utf16_string_segment,
+					          utf16_string_segment_length,
+					          use_case_folding,
+					          &safe_directory_entry,
+					          error );
+				}
+			}
+			if( result == -1 )
+			{
+				libcerror_error_set(
+				 error,
+				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+				 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+				 "%s: unable to retrieve directory entry by name.",
+				 function );
+
+				goto on_error;
+			}
+			else if( result == 0 )
+			{
+				break;
+			}
+			if( libfshfs_directory_entry_get_identifier(
+			     safe_directory_entry,
+			     &lookup_identifier,
 			     error ) != 1 )
 			{
 				libcerror_error_set(
 				 error,
 				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-				 LIBCERROR_RUNTIME_ERROR_GENERIC,
-				 "%s: unable to calculate name hash.",
+				 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+				 "%s: unable to retrieve directory entry identifier.",
 				 function );
 
 				goto on_error;
 			}
-			if( node_type == LIBFSHFS_BTREE_NODE_TYPE_INDEX_NODE )
-			{
-				result = libfshfs_catalog_btree_file_get_directory_entry_from_branch_node_by_utf16_name(
-					  btree_file,
-					  io_handle,
-					  file_io_handle,
-					  node_cache,
-					  root_node,
-					  lookup_identifier,
-					  segment_name_hash,
-					  utf16_string_segment,
-					  utf16_string_segment_length,
-					  use_case_folding,
-					  &safe_directory_entry,
-					  1,
-					  error );
-			}
-			else if( node_type == LIBFSHFS_BTREE_NODE_TYPE_LEAF_NODE )
-			{
-				result = libfshfs_catalog_btree_file_get_directory_entry_from_leaf_node_by_utf16_name(
-					  btree_file,
-					  io_handle,
-					  root_node,
-					  lookup_identifier,
-					  segment_name_hash,
-					  utf16_string_segment,
-					  utf16_string_segment_length,
-					  use_case_folding,
-					  &safe_directory_entry,
-					  error );
-			}
-		}
-		if( result == -1 )
-		{
-			libcerror_error_set(
-			 error,
-			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-			 "%s: unable to retrieve directory entry by name.",
-			 function );
-
-			goto on_error;
-		}
-		else if( result == 0 )
-		{
-			break;
-		}
-		if( libfshfs_directory_entry_get_identifier(
-		     safe_directory_entry,
-		     &lookup_identifier,
-		     error ) != 1 )
-		{
-			libcerror_error_set(
-			 error,
-			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-			 "%s: unable to retrieve directory entry identifier.",
-			 function );
-
-			goto on_error;
 		}
 	}
 	if( result != 0 )

@@ -603,7 +603,8 @@ int libfshfs_internal_extended_attribute_get_data_stream(
 		          fork_descriptor,
 		          error );
 	}
-/* TODO add support for LIBFSHFS_ATTRIBUTE_RECORD_TYPE_EXTENTS */
+/* TODO add support for LIBFSHFS_ATTRIBUTE_RECORD_TYPE_EXTENTS
+ */
 	else
 	{
 		libcerror_error_set(
@@ -1135,6 +1136,17 @@ int libfshfs_extended_attribute_get_number_of_extents(
 
 		return( -1 );
 	}
+	if( number_of_extents == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid number of extents.",
+		 function );
+
+		return( -1 );
+	}
 	internal_extended_attribute = (libfshfs_internal_extended_attribute_t *) extended_attribute;
 
 #if defined( HAVE_LIBFSHFS_MULTI_THREAD_SUPPORT )
@@ -1170,10 +1182,14 @@ int libfshfs_extended_attribute_get_number_of_extents(
 	}
 	if( internal_extended_attribute->data_stream != NULL )
 	{
-		if( libcdata_array_get_number_of_entries(
-		     internal_extended_attribute->extents_array,
-		     number_of_extents,
-		     error ) != 1 )
+		if( internal_extended_attribute->extents_array == NULL )
+		{
+			*number_of_extents = 0;
+		}
+		else if( libcdata_array_get_number_of_entries(
+		          internal_extended_attribute->extents_array,
+		          number_of_extents,
+		          error ) != 1 )
 		{
 			libcerror_error_set(
 			 error,

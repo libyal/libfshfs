@@ -19,8 +19,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#if !defined( _LIBFSHFS_EXTENDED_ATTRIBUTE_H )
-#define _LIBFSHFS_EXTENDED_ATTRIBUTE_H
+#if !defined( _LIBFSHFS_INTERNAL_EXTENDED_ATTRIBUTE_H )
+#define _LIBFSHFS_INTERNAL_EXTENDED_ATTRIBUTE_H
 
 #include <common.h>
 #include <types.h>
@@ -176,5 +176,5 @@ int libfshfs_extended_attribute_get_extent_by_index(
 }
 #endif
 
-#endif /* !defined( _LIBFSHFS_EXTENDED_ATTRIBUTE_H ) */
+#endif /* !defined( _LIBFSHFS_INTERNAL_EXTENDED_ATTRIBUTE_H ) */
 

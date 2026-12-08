@@ -1542,6 +1542,225 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libfshfs_file_record_get_added_time function
+ * Returns 1 if successful or 0 if not
+ */
+int fshfs_test_file_record_get_added_time(
+     libfshfs_file_record_t *file_record )
+{
+	libcerror_error_t *error = NULL;
+	int32_t added_time       = 0;
+	int result               = 0;
+
+	/* Test regular cases
+	 */
+	result = libfshfs_file_record_get_added_time(
+	          file_record,
+	          &added_time,
+	          &error );
+
+	FSHFS_TEST_ASSERT_NOT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libfshfs_file_record_get_added_time(
+	          NULL,
+	          &added_time,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_file_record_get_added_time(
+	          file_record,
+	          NULL,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests the libfshfs_file_record_get_special_permissions function
+ * Returns 1 if successful or 0 if not
+ */
+int fshfs_test_file_record_get_special_permissions(
+     libfshfs_file_record_t *file_record )
+{
+	libcerror_error_t *error     = NULL;
+	uint32_t special_permissions = 0;
+	int result                   = 0;
+
+	/* Test regular cases
+	 */
+	result = libfshfs_file_record_get_special_permissions(
+	          file_record,
+	          &special_permissions,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSHFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libfshfs_file_record_get_special_permissions(
+	          NULL,
+	          &special_permissions,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_file_record_get_special_permissions(
+	          file_record,
+	          NULL,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests the libfshfs_file_record_get_link_reference function
+ * Returns 1 if successful or 0 if not
+ */
+int fshfs_test_file_record_get_link_reference(
+     libfshfs_file_record_t *file_record )
+{
+	libcerror_error_t *error = NULL;
+	uint32_t link_reference  = 0;
+	int result               = 0;
+
+	/* Test regular cases
+	 */
+	result = libfshfs_file_record_get_link_reference(
+	          file_record,
+	          &link_reference,
+	          &error );
+
+	FSHFS_TEST_ASSERT_NOT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libfshfs_file_record_get_link_reference(
+	          NULL,
+	          &link_reference,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_file_record_get_link_reference(
+	          file_record,
+	          NULL,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBFSHFS_DLL_IMPORT ) */
 
 /* The main program
@@ -1676,6 +1895,21 @@ int main(
 	FSHFS_TEST_RUN_WITH_ARGS(
 	 "libfshfs_file_record_get_group_identifier",
 	 fshfs_test_file_record_get_group_identifier,
+	 file_record );
+
+	FSHFS_TEST_RUN_WITH_ARGS(
+	 "libfshfs_file_record_get_added_time",
+	 fshfs_test_file_record_get_added_time,
+	 file_record );
+
+	FSHFS_TEST_RUN_WITH_ARGS(
+	 "libfshfs_file_record_get_special_permissions",
+	 fshfs_test_file_record_get_special_permissions,
+	 file_record );
+
+	FSHFS_TEST_RUN_WITH_ARGS(
+	 "libfshfs_file_record_get_link_reference",
+	 fshfs_test_file_record_get_link_reference,
 	 file_record );
 
 	/* Clean up

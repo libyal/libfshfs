@@ -89,7 +89,12 @@ int libfshfs_btree_header_initialize(
 		 "%s: unable to clear B-tree header.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *btree_header );
+
+		*btree_header = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 
@@ -275,7 +280,8 @@ int libfshfs_btree_header_read_data(
 		 function,
 		 value_32bit );
 
-/* TODO show different debug info for HFS */
+/* TODO show different debug info for HFS
+ */
 
 		byte_stream_copy_to_uint16_big_endian(
 		 ( (fshfs_btree_header_record_t *) data )->unknown1,

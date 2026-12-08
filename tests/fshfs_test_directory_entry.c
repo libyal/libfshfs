@@ -37,6 +37,7 @@
 #include "../libfshfs/libfshfs_definitions.h"
 #include "../libfshfs/libfshfs_directory_entry.h"
 #include "../libfshfs/libfshfs_file_record.h"
+#include "../libfshfs/libfshfs_libuna.h"
 
 uint8_t fshfs_test_directory_entry_data1[ 248 ] = {
 	0x00, 0x02, 0x00, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x5e, 0xc9, 0xd3, 0xe6, 0x1f,
@@ -1790,6 +1791,262 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libfshfs_directory_entry_get_special_permissions function
+ * Returns 1 if successful or 0 if not
+ */
+int fshfs_test_directory_entry_get_special_permissions(
+     libfshfs_directory_entry_t *directory_entry )
+{
+	libcerror_error_t *error     = NULL;
+	uint32_t special_permissions = 0;
+	int result                   = 0;
+
+	/* Test regular cases
+	 */
+	result = libfshfs_directory_entry_get_special_permissions(
+	          directory_entry,
+	          &special_permissions,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSHFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libfshfs_directory_entry_get_special_permissions(
+	          NULL,
+	          &special_permissions,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_directory_entry_get_special_permissions(
+	          directory_entry,
+	          NULL,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests the libfshfs_directory_entry_get_added_time function
+ * Returns 1 if successful or 0 if not
+ */
+int fshfs_test_directory_entry_get_added_time(
+     libfshfs_directory_entry_t *directory_entry )
+{
+	libcerror_error_t *error = NULL;
+	int32_t added_time       = 0;
+	int result               = 0;
+
+	/* Test regular cases
+	 */
+	result = libfshfs_directory_entry_get_added_time(
+	          directory_entry,
+	          &added_time,
+	          &error );
+
+	FSHFS_TEST_ASSERT_NOT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libfshfs_directory_entry_get_added_time(
+	          NULL,
+	          &added_time,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_directory_entry_get_added_time(
+	          directory_entry,
+	          NULL,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests the libfshfs_directory_entry_set_name function
+ * Returns 1 if successful or 0 if not
+ */
+int fshfs_test_directory_entry_set_name(
+     void )
+{
+	uint8_t name_data[ 8 ]                      = { 0, 'T', 0, 'e', 0, 's', 0, 't' };
+
+	libcerror_error_t *error                    = NULL;
+	libfshfs_directory_entry_t *directory_entry = NULL;
+	int result                                  = 0;
+
+	/* Initialize test
+	 */
+	result = libfshfs_directory_entry_initialize(
+	          &directory_entry,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test regular cases
+	 */
+	result = libfshfs_directory_entry_set_name(
+	          directory_entry,
+	          name_data,
+	          8,
+	          LIBUNA_CODEPAGE_UTF16_BIG_ENDIAN,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test error cases
+	 */
+	result = libfshfs_directory_entry_set_name(
+	          NULL,
+	          name_data,
+	          8,
+	          LIBUNA_CODEPAGE_UTF16_BIG_ENDIAN,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_directory_entry_set_name(
+	          directory_entry,
+	          NULL,
+	          8,
+	          LIBUNA_CODEPAGE_UTF16_BIG_ENDIAN,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_directory_entry_set_name(
+	          directory_entry,
+	          name_data,
+	          0,
+	          LIBUNA_CODEPAGE_UTF16_BIG_ENDIAN,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_directory_entry_free(
+	          &directory_entry,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( directory_entry != NULL )
+	{
+		libfshfs_directory_entry_free(
+		 &directory_entry,
+		 NULL );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBFSHFS_DLL_IMPORT ) */
 
 /* The main program
@@ -1831,9 +2088,9 @@ int main(
 	 "libfshfs_directory_entry_clone",
 	 fshfs_test_directory_entry_clone );
 
-/* TODO add tests for libfshfs_directory_entry_set_name */
-
-/* TODO add tests for libfshfs_directory_entry_set_catalog_record */
+	FSHFS_TEST_RUN(
+	 "libfshfs_directory_entry_set_name",
+	 fshfs_test_directory_entry_set_name );
 
 #if !defined( __BORLANDC__ ) || ( __BORLANDC__ >= 0x0560 )
 
@@ -1996,6 +2253,16 @@ int main(
 	FSHFS_TEST_RUN_WITH_ARGS(
 	 "libfshfs_directory_entry_get_resource_fork_descriptor",
 	 fshfs_test_directory_entry_get_resource_fork_descriptor,
+	 directory_entry );
+
+	FSHFS_TEST_RUN_WITH_ARGS(
+	 "libfshfs_directory_entry_get_special_permissions",
+	 fshfs_test_directory_entry_get_special_permissions,
+	 directory_entry );
+
+	FSHFS_TEST_RUN_WITH_ARGS(
+	 "libfshfs_directory_entry_get_added_time",
+	 fshfs_test_directory_entry_get_added_time,
 	 directory_entry );
 
 	/* Clean up

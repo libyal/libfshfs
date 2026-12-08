@@ -90,7 +90,12 @@ int libfshfs_attributes_btree_key_initialize(
 		 "%s: unable to clear attributes B-tree key.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *attributes_btree_key );
+
+		*attributes_btree_key = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 
@@ -320,7 +325,7 @@ int libfshfs_attributes_btree_key_read_data(
 				return( -1 );
 			}
 		}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
 	}
 #if defined( HAVE_DEBUG_OUTPUT )
 	if( libcnotify_verbose != 0 )

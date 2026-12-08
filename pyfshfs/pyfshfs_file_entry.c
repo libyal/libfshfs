@@ -1839,7 +1839,7 @@ PyObject *pyfshfs_file_entry_get_device_number(
 		return( Py_None );
 	}
 	tuple_object = PyTuple_New(
-                        2 );
+	                2 );
 
 #if PY_MAJOR_VERSION >= 3
 	integer_object = PyLong_FromLong(
@@ -1959,10 +1959,10 @@ PyObject *pyfshfs_file_entry_get_name(
 	Py_BEGIN_ALLOW_THREADS
 
 	result = libfshfs_file_entry_get_utf8_name(
-		  pyfshfs_file_entry->file_entry,
-		  name,
-		  name_size,
-		  &error );
+	          pyfshfs_file_entry->file_entry,
+	          name,
+	          name_size,
+	          &error );
 
 	Py_END_ALLOW_THREADS
 
@@ -1984,9 +1984,9 @@ PyObject *pyfshfs_file_entry_get_name(
 	 * of the string
 	 */
 	string_object = PyUnicode_DecodeUTF8(
-			 (char *) name,
-			 (Py_ssize_t) name_size - 1,
-			 NULL );
+	                 (char *) name,
+	                 (Py_ssize_t) name_size - 1,
+	                 NULL );
 
 	PyMem_Free(
 	 name );
@@ -2072,10 +2072,10 @@ PyObject *pyfshfs_file_entry_get_symbolic_link_target(
 	Py_BEGIN_ALLOW_THREADS
 
 	result = libfshfs_file_entry_get_utf8_symbolic_link_target(
-		  pyfshfs_file_entry->file_entry,
-		  target,
-		  target_size,
-		  &error );
+	          pyfshfs_file_entry->file_entry,
+	          target,
+	          target_size,
+	          &error );
 
 	Py_END_ALLOW_THREADS
 
@@ -2097,9 +2097,9 @@ PyObject *pyfshfs_file_entry_get_symbolic_link_target(
 	 * of the string
 	 */
 	string_object = PyUnicode_DecodeUTF8(
-			 (char *) target,
-			 (Py_ssize_t) target_size - 1,
-			 NULL );
+	                 (char *) target,
+	                 (Py_ssize_t) target_size - 1,
+	                 NULL );
 
 	PyMem_Free(
 	 target );
@@ -2242,9 +2242,13 @@ PyObject *pyfshfs_file_entry_get_resource_fork(
 on_error:
 	if( data_stream != NULL )
 	{
+		Py_BEGIN_ALLOW_THREADS
+
 		libfshfs_data_stream_free(
 		 &data_stream,
 		 NULL );
+
+		Py_END_ALLOW_THREADS
 	}
 	return( NULL );
 }
@@ -2369,9 +2373,13 @@ PyObject *pyfshfs_file_entry_get_extended_attribute_by_index(
 on_error:
 	if( extended_attribute != NULL )
 	{
+		Py_BEGIN_ALLOW_THREADS
+
 		libfshfs_extended_attribute_free(
 		 &extended_attribute,
 		 NULL );
+
+		Py_END_ALLOW_THREADS
 	}
 	return( NULL );
 }
@@ -2457,8 +2465,7 @@ PyObject *pyfshfs_file_entry_get_extended_attributes(
 
 	if( sequence_object == NULL )
 	{
-		pyfshfs_error_raise(
-		 error,
+		PyErr_Format(
 		 PyExc_MemoryError,
 		 "%s: unable to create sequence object.",
 		 function );
@@ -2507,10 +2514,10 @@ PyObject *pyfshfs_file_entry_has_extended_attribute_by_name(
 	Py_BEGIN_ALLOW_THREADS
 
 	result = libfshfs_file_entry_has_extended_attribute_by_utf8_name(
-	           pyfshfs_file_entry->file_entry,
-	           (uint8_t *) extended_attribute_name,
-	           extended_attribute_name_length,
-	           &error );
+	          pyfshfs_file_entry->file_entry,
+	          (uint8_t *) extended_attribute_name,
+	          extended_attribute_name_length,
+	          &error );
 
 	Py_END_ALLOW_THREADS
 
@@ -2550,14 +2557,14 @@ PyObject *pyfshfs_file_entry_get_extended_attribute_by_name(
            PyObject *arguments,
            PyObject *keywords )
 {
-	libcerror_error_t *error                           = NULL;
+	libcerror_error_t *error                          = NULL;
 	libfshfs_extended_attribute_t *extended_attribute = NULL;
-	PyObject *extended_attribute_object                = NULL;
-	char *extended_attribute_name                      = NULL;
-	static char *keyword_list[]                        = { "extended_attribute_name", NULL };
-	static char *function                              = "pyfshfs_file_entry_get_extended_attribute_by_name";
-	size_t extended_attribute_name_length              = 0;
-	int result                                         = 0;
+	PyObject *extended_attribute_object               = NULL;
+	char *extended_attribute_name                     = NULL;
+	static char *keyword_list[]                       = { "extended_attribute_name", NULL };
+	static char *function                             = "pyfshfs_file_entry_get_extended_attribute_by_name";
+	size_t extended_attribute_name_length             = 0;
+	int result                                        = 0;
 
 	if( pyfshfs_file_entry == NULL )
 	{
@@ -2583,11 +2590,11 @@ PyObject *pyfshfs_file_entry_get_extended_attribute_by_name(
 	Py_BEGIN_ALLOW_THREADS
 
 	result = libfshfs_file_entry_get_extended_attribute_by_utf8_name(
-	           pyfshfs_file_entry->file_entry,
-	           (uint8_t *) extended_attribute_name,
-	           extended_attribute_name_length,
-	           &extended_attribute,
-	           &error );
+	          pyfshfs_file_entry->file_entry,
+	          (uint8_t *) extended_attribute_name,
+	          extended_attribute_name_length,
+	          &extended_attribute,
+	          &error );
 
 	Py_END_ALLOW_THREADS
 
@@ -2631,9 +2638,13 @@ PyObject *pyfshfs_file_entry_get_extended_attribute_by_name(
 on_error:
 	if( extended_attribute != NULL )
 	{
+		Py_BEGIN_ALLOW_THREADS
+
 		libfshfs_extended_attribute_free(
 		 &extended_attribute,
 		 NULL );
+
+		Py_END_ALLOW_THREADS
 	}
 	return( NULL );
 }
@@ -2758,9 +2769,13 @@ PyObject *pyfshfs_file_entry_get_sub_file_entry_by_index(
 on_error:
 	if( sub_file_entry != NULL )
 	{
+		Py_BEGIN_ALLOW_THREADS
+
 		libfshfs_file_entry_free(
 		 &sub_file_entry,
 		 NULL );
+
+		Py_END_ALLOW_THREADS
 	}
 	return( NULL );
 }
@@ -2846,8 +2861,7 @@ PyObject *pyfshfs_file_entry_get_sub_file_entries(
 
 	if( sequence_object == NULL )
 	{
-		pyfshfs_error_raise(
-		 error,
+		PyErr_Format(
 		 PyExc_MemoryError,
 		 "%s: unable to create sequence object.",
 		 function );
@@ -2944,9 +2958,13 @@ PyObject *pyfshfs_file_entry_get_sub_file_entry_by_name(
 on_error:
 	if( sub_file_entry != NULL )
 	{
+		Py_BEGIN_ALLOW_THREADS
+
 		libfshfs_file_entry_free(
 		 &sub_file_entry,
 		 NULL );
+
+		Py_END_ALLOW_THREADS
 	}
 	return( NULL );
 }
@@ -3661,7 +3679,7 @@ PyObject *pyfshfs_file_entry_get_extent_by_index(
 		goto on_error;
 	}
 	tuple_object = PyTuple_New(
-                        3 );
+	                3 );
 
 	integer_object = pyfshfs_integer_signed_new_from_64bit(
 	                  (int64_t) extent_offset );

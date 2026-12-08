@@ -33,7 +33,12 @@
 #include "fshfs_test_memory.h"
 #include "fshfs_test_unused.h"
 
+#include "../libfshfs/libfshfs_definitions.h"
+#include "../libfshfs/libfshfs_directory_entry.h"
 #include "../libfshfs/libfshfs_file_system.h"
+#include "../libfshfs/libfshfs_fork_descriptor.h"
+#include "../libfshfs/libfshfs_io_handle.h"
+#include "../libfshfs/libfshfs_libcdata.h"
 
 #if defined( __GNUC__ ) && !defined( LIBFSHFS_DLL_IMPORT )
 
@@ -275,6 +280,521 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libfshfs_file_system read and lookup error cases
+ * Returns 1 if successful or 0 if not
+ */
+int fshfs_test_file_system_functions(
+     void )
+{
+	uint16_t utf16_name[ 5 ]                       = { 't', 'e', 's', 't', 0 };
+	uint16_t utf16_path[ 6 ]                       = { '/', 't', 'e', 's', 't', 0 };
+
+	libcdata_array_t *array                        = NULL;
+	libcerror_error_t *error                       = NULL;
+	libfshfs_directory_entry_t *directory_entry    = NULL;
+	libfshfs_file_system_t *file_system            = NULL;
+	libfshfs_fork_descriptor_t *fork_descriptor    = NULL;
+	libfshfs_io_handle_t *io_handle                = NULL;
+	int result                                     = 0;
+
+	/* Initialize test
+	 */
+	result = libfshfs_file_system_initialize(
+	          &file_system,
+	          1,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfshfs_io_handle_initialize(
+	          &io_handle,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfshfs_fork_descriptor_initialize(
+	          &fork_descriptor,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test read_*_file error cases
+	 */
+	result = libfshfs_file_system_read_attributes_file(
+	          NULL,
+	          io_handle,
+	          NULL,
+	          fork_descriptor,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_file_system_read_catalog_file(
+	          NULL,
+	          io_handle,
+	          NULL,
+	          fork_descriptor,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_file_system_read_extents_file(
+	          NULL,
+	          io_handle,
+	          NULL,
+	          fork_descriptor,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test empty fork descriptor (size == 0)
+	 */
+	io_handle->block_size = 4096;
+
+	result = libfshfs_file_system_read_attributes_file(
+	          file_system,
+	          io_handle,
+	          NULL,
+	          fork_descriptor,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfshfs_file_system_read_extents_file(
+	          file_system,
+	          io_handle,
+	          NULL,
+	          fork_descriptor,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test get_directory_entry_by_identifier error cases
+	 */
+	result = libfshfs_file_system_get_directory_entry_by_identifier(
+	          NULL,
+	          io_handle,
+	          NULL,
+	          2,
+	          &directory_entry,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_file_system_get_directory_entry_by_identifier(
+	          file_system,
+	          io_handle,
+	          NULL,
+	          2,
+	          &directory_entry,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test get_indirect_node_directory_entry_by_identifier error cases
+	 */
+	result = libfshfs_file_system_get_indirect_node_directory_entry_by_identifier(
+	          NULL,
+	          io_handle,
+	          NULL,
+	          2,
+	          &directory_entry,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_file_system_get_indirect_node_directory_entry_by_identifier(
+	          file_system,
+	          io_handle,
+	          NULL,
+	          2,
+	          &directory_entry,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test get_directory_entry_by_utf8_name error cases
+	 */
+	result = libfshfs_file_system_get_directory_entry_by_utf8_name(
+	          NULL,
+	          io_handle,
+	          NULL,
+	          2,
+	          (uint8_t *) "test",
+	          4,
+	          &directory_entry,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_file_system_get_directory_entry_by_utf8_name(
+	          file_system,
+	          io_handle,
+	          NULL,
+	          2,
+	          (uint8_t *) "test",
+	          4,
+	          &directory_entry,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test get_directory_entry_by_utf8_path error cases
+	 */
+	result = libfshfs_file_system_get_directory_entry_by_utf8_path(
+	          NULL,
+	          io_handle,
+	          NULL,
+	          (uint8_t *) "/test",
+	          5,
+	          &directory_entry,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_file_system_get_directory_entry_by_utf8_path(
+	          file_system,
+	          io_handle,
+	          NULL,
+	          (uint8_t *) "/test",
+	          5,
+	          &directory_entry,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test get_directory_entry_by_utf16_name error cases
+	 */
+	result = libfshfs_file_system_get_directory_entry_by_utf16_name(
+	          NULL,
+	          io_handle,
+	          NULL,
+	          2,
+	          utf16_name,
+	          4,
+	          &directory_entry,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_file_system_get_directory_entry_by_utf16_name(
+	          file_system,
+	          io_handle,
+	          NULL,
+	          2,
+	          utf16_name,
+	          4,
+	          &directory_entry,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test get_directory_entry_by_utf16_path error cases
+	 */
+	result = libfshfs_file_system_get_directory_entry_by_utf16_path(
+	          NULL,
+	          io_handle,
+	          NULL,
+	          utf16_path,
+	          5,
+	          &directory_entry,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_file_system_get_directory_entry_by_utf16_path(
+	          file_system,
+	          io_handle,
+	          NULL,
+	          utf16_path,
+	          5,
+	          &directory_entry,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test get_directory_entries error cases
+	 */
+	result = libfshfs_file_system_get_directory_entries(
+	          NULL,
+	          io_handle,
+	          NULL,
+	          2,
+	          &array,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_file_system_get_directory_entries(
+	          file_system,
+	          io_handle,
+	          NULL,
+	          2,
+	          &array,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test get_extents error cases
+	 */
+	result = libfshfs_file_system_get_extents(
+	          NULL,
+	          NULL,
+	          16,
+	          LIBFSHFS_FORK_TYPE_DATA,
+	          fork_descriptor,
+	          &array,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_file_system_get_extents(
+	          file_system,
+	          NULL,
+	          16,
+	          LIBFSHFS_FORK_TYPE_DATA,
+	          NULL,
+	          &array,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_file_system_get_extents(
+	          file_system,
+	          NULL,
+	          16,
+	          LIBFSHFS_FORK_TYPE_DATA,
+	          fork_descriptor,
+	          NULL,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test get_attributes error cases
+	 */
+	result = libfshfs_file_system_get_attributes(
+	          NULL,
+	          NULL,
+	          16,
+	          &array,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_file_system_get_attributes(
+	          file_system,
+	          NULL,
+	          16,
+	          NULL,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libfshfs_fork_descriptor_free(
+	          &fork_descriptor,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfshfs_io_handle_free(
+	          &io_handle,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfshfs_file_system_free(
+	          &file_system,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( fork_descriptor != NULL )
+	{
+		libfshfs_fork_descriptor_free(
+		 &fork_descriptor,
+		 NULL );
+	}
+	if( io_handle != NULL )
+	{
+		libfshfs_io_handle_free(
+		 &io_handle,
+		 NULL );
+	}
+	if( file_system != NULL )
+	{
+		libfshfs_file_system_free(
+		 &file_system,
+		 NULL );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBFSHFS_DLL_IMPORT ) */
 
 /* The main program
@@ -302,6 +822,10 @@ int main(
 	 "libfshfs_file_system_free",
 	 fshfs_test_file_system_free );
 
+	FSHFS_TEST_RUN(
+	 "libfshfs_file_system_functions",
+	 fshfs_test_file_system_functions );
+
 #endif /* defined( __GNUC__ ) && !defined( LIBFSHFS_DLL_IMPORT ) */
 
 	return( EXIT_SUCCESS );
@@ -311,6 +835,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBFSHFS_DLL_IMPORT ) */
+#endif
 }
 

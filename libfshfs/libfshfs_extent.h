@@ -25,8 +25,8 @@
 #include <common.h>
 #include <types.h>
 
-#include "libfshfs_libcerror.h"
 #include "libfshfs_io_handle.h"
+#include "libfshfs_libcerror.h"
 
 #if defined( __cplusplus )
 extern "C" {

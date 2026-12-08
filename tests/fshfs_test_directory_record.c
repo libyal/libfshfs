@@ -1360,6 +1360,152 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libfshfs_directory_record_get_flags function
+ * Returns 1 if successful or 0 if not
+ */
+int fshfs_test_directory_record_get_flags(
+     libfshfs_directory_record_t *directory_record )
+{
+	libcerror_error_t *error = NULL;
+	uint16_t flags           = 0;
+	int result               = 0;
+
+	/* Test regular cases
+	 */
+	result = libfshfs_directory_record_get_flags(
+	          directory_record,
+	          &flags,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSHFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libfshfs_directory_record_get_flags(
+	          NULL,
+	          &flags,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_directory_record_get_flags(
+	          directory_record,
+	          NULL,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests the libfshfs_directory_record_get_added_time function
+ * Returns 1 if successful or 0 if not
+ */
+int fshfs_test_directory_record_get_added_time(
+     libfshfs_directory_record_t *directory_record )
+{
+	libcerror_error_t *error = NULL;
+	int32_t added_time       = 0;
+	int result               = 0;
+
+	/* Test regular cases
+	 */
+	result = libfshfs_directory_record_get_added_time(
+	          directory_record,
+	          &added_time,
+	          &error );
+
+	FSHFS_TEST_ASSERT_NOT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libfshfs_directory_record_get_added_time(
+	          NULL,
+	          &added_time,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_directory_record_get_added_time(
+	          directory_record,
+	          NULL,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBFSHFS_DLL_IMPORT ) */
 
 /* The main program
@@ -1484,6 +1630,16 @@ int main(
 	FSHFS_TEST_RUN_WITH_ARGS(
 	 "libfshfs_directory_record_get_group_identifier",
 	 fshfs_test_directory_record_get_group_identifier,
+	 directory_record );
+
+	FSHFS_TEST_RUN_WITH_ARGS(
+	 "libfshfs_directory_record_get_flags",
+	 fshfs_test_directory_record_get_flags,
+	 directory_record );
+
+	FSHFS_TEST_RUN_WITH_ARGS(
+	 "libfshfs_directory_record_get_added_time",
+	 fshfs_test_directory_record_get_added_time,
 	 directory_record );
 
 	/* Clean up

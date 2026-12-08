@@ -118,7 +118,8 @@ struct fshfs_btree_header_record
 	 */
 	uint8_t unknown1[ 2 ];
 
-	/* Introduced in HFS+ */
+	/* Introduced in HFS+
+	 */
 
 	/* The clump size
 	 * Consists of 4 bytes

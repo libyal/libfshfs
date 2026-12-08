@@ -91,7 +91,12 @@ int libfshfs_attribute_record_initialize(
 		 "%s: unable to clear attribute record.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *attribute_record );
+
+		*attribute_record = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 
@@ -239,7 +244,7 @@ int libfshfs_attribute_record_read_data(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_UNSUPPORTED_VALUE,
-		 "%s: unsupported record type: 0x%04" PRIx16 "\n",
+		 "%s: unsupported record type: 0x%08" PRIx32 ".",
 		 function,
 		 attribute_record->record_type );
 
@@ -421,7 +426,9 @@ int libfshfs_attribute_record_read_data(
 	{
 		extent_data_offset = 8;
 
-		while( extent_data_offset < 73 )
+		for( extent_index = 0;
+		     extent_index < 8;
+		     extent_index++ )
 		{
 			byte_stream_copy_to_uint32_big_endian(
 			 &( data[ extent_data_offset ] ),
@@ -454,26 +461,12 @@ int libfshfs_attribute_record_read_data(
 
 			attribute_record->extents[ extent_index ][ 0 ] = extent_start_block_number;
 			attribute_record->extents[ extent_index ][ 1 ] = extent_number_of_blocks;
-
-			extent_index++;
-
-			if( extent_index >= 8 )
-			{
-				libcerror_error_set(
-				 error,
-				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-				 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
-				 "%s: invalid extent index value out of bounds.",
-				 function );
-
-				goto on_error;
-			}
 		}
 	}
 	return( 1 );
 
 on_error:
-	if( attribute_record->fork_descriptor == NULL )
+	if( attribute_record->fork_descriptor != NULL )
 	{
 		libfshfs_fork_descriptor_free(
 		 &( attribute_record->fork_descriptor ),
