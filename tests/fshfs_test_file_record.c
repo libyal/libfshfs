@@ -21,6 +21,7 @@
 
 #include <common.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <types.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
@@ -300,11 +301,11 @@ int fshfs_test_file_record_clone(
 	int result                                      = 0;
 
 #if defined( HAVE_FSHFS_TEST_MEMORY )
-	int number_of_malloc_fail_tests                 = 1;
+	int number_of_malloc_fail_tests                 = 3;
 	int test_number                                 = 0;
 
 #if defined( OPTIMIZATION_DISABLED )
-	int number_of_memcpy_fail_tests                 = 1;
+	int number_of_memcpy_fail_tests                 = 3;
 #endif
 #endif /* defined( HAVE_FSHFS_TEST_MEMORY ) */
 
@@ -326,6 +327,26 @@ int fshfs_test_file_record_clone(
 	FSHFS_TEST_ASSERT_IS_NULL(
 	 "error",
 	 error );
+
+	result = libfshfs_file_record_read_data(
+	          source_file_record,
+	          fshfs_test_file_record_data1,
+	          248,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfshfs_fork_descriptor_initialize(
+	          &( source_file_record->resource_fork_descriptor ),
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
 	/* Test regular cases
 	 */
@@ -563,9 +584,22 @@ on_error:
 int fshfs_test_file_record_read_data(
      void )
 {
+	uint8_t hfs_file_record_data[ 102 ];
+	uint8_t hardlink_record_data[ 248 ];
+	uint8_t invalid_type_data[ 16 ];
+
 	libcerror_error_t *error            = NULL;
 	libfshfs_file_record_t *file_record = NULL;
+	void *memset_result                 = NULL;
+	uint32_t link_reference             = 0;
+	uint32_t special_permissions        = 0;
+	uint16_t flags                      = 0;
 	int result                          = 0;
+
+#if defined( HAVE_FSHFS_TEST_MEMORY )
+	int number_of_malloc_fail_tests     = 3;
+	int test_number                     = 0;
+#endif
 
 	/* Initialize test
 	 */
@@ -676,6 +710,287 @@ int fshfs_test_file_record_read_data(
 
 	libcerror_error_free(
 	 &error );
+
+	/* Test unsupported record type and truncated size
+	 */
+	memset_result = memory_set(
+	                 invalid_type_data,
+	                 0,
+	                 16 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
+	invalid_type_data[ 0 ] = 0x99;
+
+	result = libfshfs_file_record_read_data(
+	          file_record,
+	          invalid_type_data,
+	          16,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_file_record_read_data(
+	          file_record,
+	          fshfs_test_file_record_data1,
+	          16,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_file_record_free(
+	          &file_record,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test classic HFS file record (0x0200) with data & resource forks
+	 */
+	memset_result = memory_set(
+	                 hfs_file_record_data,
+	                 0,
+	                 102 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
+	hfs_file_record_data[ 0 ]  = 0x02;
+	hfs_file_record_data[ 2 ]  = 0x01;
+	hfs_file_record_data[ 23 ] = 55;
+	/* data_fork_size = 700 (non-multiple of 512), resource_fork_size = 600
+	 */
+	hfs_file_record_data[ 28 ] = 0x02;
+	hfs_file_record_data[ 29 ] = 0xbc;
+	hfs_file_record_data[ 38 ] = 0x02;
+	hfs_file_record_data[ 39 ] = 0x58;
+
+	result = libfshfs_file_record_initialize(
+	          &file_record,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfshfs_file_record_read_data(
+	          file_record,
+	          hfs_file_record_data,
+	          102,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSHFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test get_flags, get_special_permissions (returns 0), get_link_reference (returns 0)
+	 */
+	result = libfshfs_file_record_get_flags(
+	          file_record,
+	          &flags,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfshfs_file_record_get_flags(
+	          NULL,
+	          &flags,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_file_record_get_flags(
+	          file_record,
+	          NULL,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_file_record_get_special_permissions(
+	          file_record,
+	          &special_permissions,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	result = libfshfs_file_record_free(
+	          &file_record,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test HFS+ hardlink file record (flags & 0x0020 and "hlnkhfs+")
+	 */
+	if( memory_copy(
+	     hardlink_record_data,
+	     fshfs_test_file_record_data1,
+	     248 ) == NULL )
+	{
+		goto on_error;
+	}
+	hardlink_record_data[ 3 ]  = 0x22;
+	hardlink_record_data[ 47 ] = 99;
+	hardlink_record_data[ 48 ] = 'h';
+	hardlink_record_data[ 49 ] = 'l';
+	hardlink_record_data[ 50 ] = 'n';
+	hardlink_record_data[ 51 ] = 'k';
+	hardlink_record_data[ 52 ] = 'h';
+	hardlink_record_data[ 53 ] = 'f';
+	hardlink_record_data[ 54 ] = 's';
+	hardlink_record_data[ 55 ] = '+';
+
+	result = libfshfs_file_record_initialize(
+	          &file_record,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfshfs_file_record_read_data(
+	          file_record,
+	          hardlink_record_data,
+	          248,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfshfs_file_record_get_link_reference(
+	          file_record,
+	          &link_reference,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSHFS_TEST_ASSERT_EQUAL_UINT32(
+	 "link_reference",
+	 link_reference,
+	 (uint32_t) 99 );
+
+	result = libfshfs_file_record_free(
+	          &file_record,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfshfs_file_record_initialize(
+	          &file_record,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+#if defined( HAVE_FSHFS_TEST_MEMORY )
+
+	for( test_number = 0;
+	     test_number < number_of_malloc_fail_tests;
+	     test_number++ )
+	{
+		fshfs_test_malloc_attempts_before_fail = test_number;
+
+		result = libfshfs_file_record_read_data(
+		          file_record,
+		          fshfs_test_file_record_data1,
+		          248,
+		          &error );
+
+		if( fshfs_test_malloc_attempts_before_fail != -1 )
+		{
+			fshfs_test_malloc_attempts_before_fail = -1;
+
+			libfshfs_file_record_free(
+			 &file_record,
+			 NULL );
+
+			result = libfshfs_file_record_initialize(
+			          &file_record,
+			          &error );
+
+			FSHFS_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 1 );
+		}
+		else
+		{
+			FSHFS_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			FSHFS_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+#endif /* defined( HAVE_FSHFS_TEST_MEMORY ) */
 
 	/* Clean up
 	 */

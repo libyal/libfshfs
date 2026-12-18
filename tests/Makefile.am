@@ -119,6 +119,8 @@ fshfs_test_attribute_record_LDADD = \
 
 fshfs_test_attributes_btree_file_SOURCES = \
 	fshfs_test_attributes_btree_file.c \
+	fshfs_test_functions.c fshfs_test_functions.h \
+	fshfs_test_libbfio.h \
 	fshfs_test_libcerror.h \
 	fshfs_test_libfshfs.h \
 	fshfs_test_macros.h \
@@ -126,6 +128,13 @@ fshfs_test_attributes_btree_file_SOURCES = \
 	fshfs_test_unused.h
 
 fshfs_test_attributes_btree_file_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
 	@LIBCDATA_LIBADD@ \
 	../libfshfs/libfshfs.la \
 	@LIBCERROR_LIBADD@
@@ -295,6 +304,8 @@ fshfs_test_buffer_data_handle_LDADD = \
 
 fshfs_test_catalog_btree_file_SOURCES = \
 	fshfs_test_catalog_btree_file.c \
+	fshfs_test_functions.c fshfs_test_functions.h \
+	fshfs_test_libbfio.h \
 	fshfs_test_libcerror.h \
 	fshfs_test_libfshfs.h \
 	fshfs_test_libuna.h \
@@ -303,6 +314,13 @@ fshfs_test_catalog_btree_file_SOURCES = \
 	fshfs_test_unused.h
 
 fshfs_test_catalog_btree_file_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
 	@LIBCDATA_LIBADD@ \
 	../libfshfs/libfshfs.la \
 	@LIBCERROR_LIBADD@
@@ -474,6 +492,8 @@ fshfs_test_extent_LDADD = \
 
 fshfs_test_extents_btree_file_SOURCES = \
 	fshfs_test_extents_btree_file.c \
+	fshfs_test_functions.c fshfs_test_functions.h \
+	fshfs_test_libbfio.h \
 	fshfs_test_libcerror.h \
 	fshfs_test_libfshfs.h \
 	fshfs_test_macros.h \
@@ -481,6 +501,13 @@ fshfs_test_extents_btree_file_SOURCES = \
 	fshfs_test_unused.h
 
 fshfs_test_extents_btree_file_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
 	@LIBCDATA_LIBADD@ \
 	../libfshfs/libfshfs.la \
 	@LIBCERROR_LIBADD@
@@ -510,6 +537,8 @@ fshfs_test_extents_record_LDADD = \
 
 fshfs_test_file_entry_SOURCES = \
 	fshfs_test_file_entry.c \
+	fshfs_test_functions.c fshfs_test_functions.h \
+	fshfs_test_libbfio.h \
 	fshfs_test_libcerror.h \
 	fshfs_test_libfshfs.h \
 	fshfs_test_libuna.h \
@@ -518,6 +547,14 @@ fshfs_test_file_entry_SOURCES = \
 	fshfs_test_unused.h
 
 fshfs_test_file_entry_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
 	../libfshfs/libfshfs.la \
 	@LIBCERROR_LIBADD@
 
@@ -554,6 +591,7 @@ fshfs_test_fork_descriptor_SOURCES = \
 	fshfs_test_unused.h
 
 fshfs_test_fork_descriptor_LDADD = \
+	@LIBCDATA_LIBADD@ \
 	../libfshfs/libfshfs.la \
 	@LIBCERROR_LIBADD@
 

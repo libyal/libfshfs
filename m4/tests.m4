@@ -305,7 +305,7 @@ AC_DEFUN([AX_TESTS_CHECK_ENABLE_CODE_COVERAGE],
   [AX_COMMON_ARG_ENABLE(
     [code-coverage],
     [code_coverage],
-    [build for code coverage)],
+    [build for code coverage],
     [no])
 
   AS_IF(

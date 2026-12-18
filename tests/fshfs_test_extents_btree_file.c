@@ -20,13 +20,17 @@
  */
 
 #include <common.h>
+#include <byte_stream.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <types.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
 #include <stdlib.h>
 #endif
 
+#include "fshfs_test_functions.h"
+#include "fshfs_test_libbfio.h"
 #include "fshfs_test_libcerror.h"
 #include "fshfs_test_libfshfs.h"
 #include "fshfs_test_macros.h"
@@ -35,9 +39,11 @@
 
 #include "../libfshfs/libfshfs_btree_file.h"
 #include "../libfshfs/libfshfs_btree_node.h"
+#include "../libfshfs/libfshfs_btree_node_cache.h"
 #include "../libfshfs/libfshfs_definitions.h"
 #include "../libfshfs/libfshfs_extent.h"
 #include "../libfshfs/libfshfs_extents_btree_file.h"
+#include "../libfshfs/libfshfs_io_handle.h"
 #include "../libfshfs/libfshfs_libcdata.h"
 
 /* Test data for a leaf B-tree node with 3 records
@@ -1874,6 +1880,666 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libfshfs_extents_btree_file_get_extents_from_branch_node and
+ * libfshfs_extents_btree_file_get_extents functions
+ * Returns 1 if successful or 0 if not
+ */
+int fshfs_test_extents_btree_file_get_extents(
+     void )
+{
+	uint8_t btree_data[ 2048 ];
+
+	libbfio_handle_t *file_io_handle              = NULL;
+	libcdata_array_t *extents                     = NULL;
+	libcerror_error_t *error                      = NULL;
+	libfshfs_btree_file_t *btree_file             = NULL;
+	libfshfs_btree_node_t *bad_node               = NULL;
+	libfshfs_btree_node_t *leaf_node              = NULL;
+	libfshfs_btree_node_t *root_node              = NULL;
+	libfshfs_btree_node_cache_t *node_cache       = NULL;
+	libfshfs_btree_node_descriptor_t *saved_descr = NULL;
+	libfshfs_extent_t *extent                     = NULL;
+	libfshfs_io_handle_t *io_handle               = NULL;
+	int entry_index                               = 0;
+	int number_of_extents                         = 0;
+	int result                                    = 0;
+
+	/* Build a 4-node (2048-byte) extents B-tree:
+	 * Node 0: header (root = 1, node_size = 512, total_nodes = 4)
+	 * Node 1: branch (key id=10 -> node 2 [branch], key id=30 -> node 3 [leaf])
+	 * Node 2: branch (key id=10 -> node 3 [leaf])
+	 * Node 3: leaf (records from fshfs_test_extents_btree_file_data1)
+	 */
+	if( memory_set(
+	     btree_data,
+	     0,
+	     2048 ) == NULL )
+	{
+		goto on_error;
+	}
+	/* Node 0: header node
+	 */
+	btree_data[ 8 ]       = LIBFSHFS_BTREE_NODE_TYPE_HEADER_NODE;
+	btree_data[ 11 ]      = 3;
+	btree_data[ 14 + 1 ]  = 2;
+	btree_data[ 14 + 5 ]  = 1;
+	btree_data[ 14 + 13 ] = 3;
+	btree_data[ 14 + 17 ] = 3;
+	btree_data[ 14 + 18 ] = 0x02;
+	btree_data[ 14 + 19 ] = 0x00;
+	btree_data[ 14 + 25 ] = 4;
+
+	/* Node 1 (offset 512): branch node with 2 records
+	 * Record 0 at offset 14 (16 bytes): key_size=10, fork=0, id=10, start=0, sub_node=2
+	 * Record 1 at offset 30 (16 bytes): key_size=10, fork=0, id=30, start=0, sub_node=3
+	 */
+	btree_data[ 512 + 8 ]  = LIBFSHFS_BTREE_NODE_TYPE_INDEX_NODE;
+	btree_data[ 512 + 9 ]  = 2;
+	btree_data[ 512 + 11 ] = 2;
+	btree_data[ 512 + 15 ] = 10;
+	btree_data[ 512 + 21 ] = 10;
+	btree_data[ 512 + 29 ] = 2;
+	btree_data[ 512 + 31 ] = 10;
+	btree_data[ 512 + 37 ] = 30;
+	btree_data[ 512 + 45 ] = 3;
+	btree_data[ 512 + 506 ] = 0x00;
+	btree_data[ 512 + 507 ] = 46;
+	btree_data[ 512 + 508 ] = 0x00;
+	btree_data[ 512 + 509 ] = 30;
+	btree_data[ 512 + 510 ] = 0x00;
+	btree_data[ 512 + 511 ] = 14;
+
+	/* Node 2 (offset 1024): branch node with 1 record
+	 * Record 0 at offset 14 (16 bytes): key_size=10, fork=0, id=10, start=0, sub_node=3
+	 */
+	btree_data[ 1024 + 8 ]   = LIBFSHFS_BTREE_NODE_TYPE_INDEX_NODE;
+	btree_data[ 1024 + 9 ]   = 1;
+	btree_data[ 1024 + 11 ]  = 1;
+	btree_data[ 1024 + 15 ]  = 10;
+	btree_data[ 1024 + 21 ]  = 10;
+	btree_data[ 1024 + 29 ]  = 3;
+	btree_data[ 1024 + 508 ] = 0x00;
+	btree_data[ 1024 + 509 ] = 30;
+	btree_data[ 1024 + 510 ] = 0x00;
+	btree_data[ 1024 + 511 ] = 14;
+
+	/* Node 3 (offset 1536): leaf node copying records 0..1 from data1 (bytes 0..165),
+	 * placing record 2 (14 bytes, incomplete extent data) at offset 490 (0x01ea)
+	 */
+	if( memory_copy(
+	     &( btree_data[ 1536 ] ),
+	     fshfs_test_extents_btree_file_data1,
+	     166 ) == NULL )
+	{
+		goto on_error;
+	}
+	if( memory_copy(
+	     &( btree_data[ 1536 + 490 ] ),
+	     &( fshfs_test_extents_btree_file_data1[ 166 ] ),
+	     14 ) == NULL )
+	{
+		goto on_error;
+	}
+	btree_data[ 1536 + 504 ] = 0x01;
+	btree_data[ 1536 + 505 ] = 0xf8;
+	btree_data[ 1536 + 506 ] = 0x01;
+	btree_data[ 1536 + 507 ] = 0xea;
+	btree_data[ 1536 + 508 ] = 0x00;
+	btree_data[ 1536 + 509 ] = 0x5a;
+	btree_data[ 1536 + 510 ] = 0x00;
+	btree_data[ 1536 + 511 ] = 0x0e;
+	/* Initialize test objects
+	 */
+	result = fshfs_test_open_file_io_handle(
+	          &file_io_handle,
+	          btree_data,
+	          2048,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfshfs_io_handle_initialize(
+	          &io_handle,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	io_handle->block_size = 512;
+
+	result = libfshfs_btree_file_initialize(
+	          &btree_file,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	btree_file->size = 2048;
+
+	result = libfshfs_extent_initialize(
+	          &extent,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	extent->block_number     = 0;
+	extent->number_of_blocks = 4;
+
+	result = libcdata_array_append_entry(
+	          btree_file->extents,
+	          &entry_index,
+	          (intptr_t *) extent,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	extent = NULL;
+
+	result = libfshfs_btree_file_read_file_io_handle(
+	          btree_file,
+	          io_handle,
+	          file_io_handle,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfshfs_btree_node_cache_initialize(
+	          &node_cache,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libcdata_array_initialize(
+	          &extents,
+	          0,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test regular lookup via branch -> branch -> leaf (id = 25)
+	 */
+	result = libfshfs_extents_btree_file_get_extents(
+	          btree_file,
+	          file_io_handle,
+	          node_cache,
+	          25,
+	          LIBFSHFS_FORK_TYPE_DATA,
+	          extents,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libcdata_array_get_number_of_entries(
+	          extents,
+	          &number_of_extents,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "number_of_extents",
+	 number_of_extents,
+	 2 );
+
+	result = libcdata_array_empty(
+	          extents,
+	          (int (*)(intptr_t **, libcerror_error_t **)) &libfshfs_extent_free,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test regular lookup via branch -> leaf (id = 30)
+	 */
+	result = libfshfs_extents_btree_file_get_extents(
+	          btree_file,
+	          file_io_handle,
+	          node_cache,
+	          30,
+	          LIBFSHFS_FORK_TYPE_DATA,
+	          extents,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test error propagation from leaf through branch (id = 35 has incomplete record)
+	 */
+	result = libfshfs_extents_btree_file_get_extents(
+	          btree_file,
+	          file_io_handle,
+	          node_cache,
+	          35,
+	          LIBFSHFS_FORK_TYPE_DATA,
+	          extents,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test root == leaf node directly
+	 */
+	btree_file->header->root_node_number = 3;
+
+	result = libfshfs_extents_btree_file_get_extents(
+	          btree_file,
+	          file_io_handle,
+	          node_cache,
+	          25,
+	          LIBFSHFS_FORK_TYPE_DATA,
+	          extents,
+	          &error );
+
+	btree_file->header->root_node_number = 1;
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test error cases for get_extents and get_extents_from_branch_node
+	 */
+	result = libfshfs_extents_btree_file_get_extents(
+	          NULL,
+	          file_io_handle,
+	          node_cache,
+	          25,
+	          LIBFSHFS_FORK_TYPE_DATA,
+	          extents,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_btree_file_get_root_node(
+	          btree_file,
+	          file_io_handle,
+	          node_cache,
+	          &root_node,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfshfs_extents_btree_file_get_extents_from_branch_node(
+	          NULL,
+	          file_io_handle,
+	          node_cache,
+	          root_node,
+	          25,
+	          LIBFSHFS_FORK_TYPE_DATA,
+	          extents,
+	          1,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_extents_btree_file_get_extents_from_branch_node(
+	          btree_file,
+	          file_io_handle,
+	          node_cache,
+	          NULL,
+	          25,
+	          LIBFSHFS_FORK_TYPE_DATA,
+	          extents,
+	          1,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	saved_descr           = root_node->descriptor;
+	root_node->descriptor = NULL;
+
+	result = libfshfs_extents_btree_file_get_extents_from_branch_node(
+	          btree_file,
+	          file_io_handle,
+	          node_cache,
+	          root_node,
+	          25,
+	          LIBFSHFS_FORK_TYPE_DATA,
+	          extents,
+	          1,
+	          &error );
+
+	root_node->descriptor = saved_descr;
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_extents_btree_file_get_extents_from_branch_node(
+	          btree_file,
+	          file_io_handle,
+	          node_cache,
+	          root_node,
+	          25,
+	          LIBFSHFS_FORK_TYPE_DATA,
+	          extents,
+	          -1,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_extents_btree_file_get_extents_from_branch_node(
+	          btree_file,
+	          file_io_handle,
+	          node_cache,
+	          root_node,
+	          25,
+	          LIBFSHFS_FORK_TYPE_DATA,
+	          extents,
+	          LIBFSHFS_MAXIMUM_BTREE_NODE_RECURSION_DEPTH + 1,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test passing a leaf node to get_extents_from_branch_node
+	 */
+	result = libfshfs_btree_node_initialize(
+	          &leaf_node,
+	          sizeof( fshfs_test_extents_btree_file_data1 ),
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfshfs_btree_node_read_data(
+	          leaf_node,
+	          fshfs_test_extents_btree_file_data1,
+	          sizeof( fshfs_test_extents_btree_file_data1 ),
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfshfs_extents_btree_file_get_extents_from_branch_node(
+	          btree_file,
+	          file_io_handle,
+	          node_cache,
+	          leaf_node,
+	          25,
+	          LIBFSHFS_FORK_TYPE_DATA,
+	          extents,
+	          1,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test branch node with invalid key 0 (data2)
+	 */
+	result = libfshfs_btree_node_initialize(
+	          &bad_node,
+	          sizeof( fshfs_test_extents_btree_file_data2 ),
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfshfs_btree_node_read_data(
+	          bad_node,
+	          fshfs_test_extents_btree_file_data2,
+	          sizeof( fshfs_test_extents_btree_file_data2 ),
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfshfs_extents_btree_file_get_extents_from_branch_node(
+	          btree_file,
+	          file_io_handle,
+	          node_cache,
+	          bad_node,
+	          25,
+	          LIBFSHFS_FORK_TYPE_DATA,
+	          extents,
+	          1,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test branch node pointing to out-of-range sub node number
+	 */
+	root_node->data[ 29 ] = 99;
+
+	result = libfshfs_extents_btree_file_get_extents_from_branch_node(
+	          btree_file,
+	          file_io_handle,
+	          node_cache,
+	          root_node,
+	          25,
+	          LIBFSHFS_FORK_TYPE_DATA,
+	          extents,
+	          1,
+	          &error );
+
+	root_node->data[ 29 ] = 2;
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libfshfs_btree_node_free(
+	          &bad_node,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfshfs_btree_node_free(
+	          &leaf_node,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libcdata_array_free(
+	          &extents,
+	          (int (*)(intptr_t **, libcerror_error_t **)) &libfshfs_extent_free,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfshfs_btree_node_cache_free(
+	          &node_cache,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfshfs_btree_file_free(
+	          &btree_file,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfshfs_io_handle_free(
+	          &io_handle,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = fshfs_test_close_file_io_handle(
+	          &file_io_handle,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( bad_node != NULL )
+	{
+		libfshfs_btree_node_free(
+		 &bad_node,
+		 NULL );
+	}
+	if( leaf_node != NULL )
+	{
+		libfshfs_btree_node_free(
+		 &leaf_node,
+		 NULL );
+	}
+	if( extents != NULL )
+	{
+		libcdata_array_free(
+		 &extents,
+		 (int (*)(intptr_t **, libcerror_error_t **)) &libfshfs_extent_free,
+		 NULL );
+	}
+	if( node_cache != NULL )
+	{
+		libfshfs_btree_node_cache_free(
+		 &node_cache,
+		 NULL );
+	}
+	if( extent != NULL )
+	{
+		libfshfs_extent_free(
+		 &extent,
+		 NULL );
+	}
+	if( btree_file != NULL )
+	{
+		libfshfs_btree_file_free(
+		 &btree_file,
+		 NULL );
+	}
+	if( io_handle != NULL )
+	{
+		libfshfs_io_handle_free(
+		 &io_handle,
+		 NULL );
+	}
+	if( file_io_handle != NULL )
+	{
+		libbfio_handle_free(
+		 &file_io_handle,
+		 NULL );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBFSHFS_DLL_IMPORT ) */
 
 /* The main program
@@ -1908,6 +2574,10 @@ int main(
 	FSHFS_TEST_RUN(
 	 "libfshfs_extents_btree_file_get_extents_from_leaf_node",
 	 fshfs_test_extents_btree_file_get_extents_from_leaf_node );
+
+	FSHFS_TEST_RUN(
+	 "libfshfs_extents_btree_file_get_extents",
+	 fshfs_test_extents_btree_file_get_extents );
 
 #endif /* defined( __GNUC__ ) && !defined( LIBFSHFS_DLL_IMPORT ) */
 

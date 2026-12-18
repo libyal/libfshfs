@@ -286,9 +286,28 @@ on_error:
 int fshfs_test_thread_record_read_data(
      void )
 {
+	uint8_t hfs_thread_data[ 20 ]           = {
+		0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0x04, 't',
+		'e', 's', 't', 0x00 };
+	uint8_t invalid_type_data[ 16 ]         = {
+		0x99, 0x99, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
+	uint8_t hfsplus_oob_name_data[ 12 ]     = {
+		0x00, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0x00, 0x10, 0x00, 0x41 };
+	uint8_t hfs_oob_name_data[ 16 ]         = {
+		0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0x10, 'a' };
+
 	libcerror_error_t *error                = NULL;
 	libfshfs_thread_record_t *thread_record = NULL;
 	int result                              = 0;
+
+#if defined( HAVE_FSHFS_TEST_MEMORY )
+	int number_of_malloc_fail_tests         = 1;
+	int test_number                         = 0;
+
+#if defined( OPTIMIZATION_DISABLED )
+	int number_of_memcpy_fail_tests         = 1;
+#endif
+#endif /* defined( HAVE_FSHFS_TEST_MEMORY ) */
 
 	/* Initialize test
 	 */
@@ -400,6 +419,224 @@ int fshfs_test_thread_record_read_data(
 
 	libcerror_error_free(
 	 &error );
+
+	/* Test error case: name already set
+	 */
+	result = libfshfs_thread_record_read_data(
+	          thread_record,
+	          fshfs_test_thread_record_data1,
+	          42,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_thread_record_free(
+	          &thread_record,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test classic HFS thread record
+	 */
+	result = libfshfs_thread_record_initialize(
+	          &thread_record,
+	          0,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfshfs_thread_record_read_data(
+	          thread_record,
+	          hfs_thread_data,
+	          19,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSHFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfshfs_thread_record_free(
+	          &thread_record,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test error cases: unsupported type, truncated header, OOB name sizes
+	 */
+	result = libfshfs_thread_record_initialize(
+	          &thread_record,
+	          0,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfshfs_thread_record_read_data(
+	          thread_record,
+	          invalid_type_data,
+	          16,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_thread_record_read_data(
+	          thread_record,
+	          fshfs_test_thread_record_data1,
+	          4,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_thread_record_read_data(
+	          thread_record,
+	          hfsplus_oob_name_data,
+	          12,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_thread_record_read_data(
+	          thread_record,
+	          hfs_oob_name_data,
+	          16,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+#if defined( HAVE_FSHFS_TEST_MEMORY )
+
+	for( test_number = 0;
+	     test_number < number_of_malloc_fail_tests;
+	     test_number++ )
+	{
+		fshfs_test_malloc_attempts_before_fail = test_number;
+
+		result = libfshfs_thread_record_read_data(
+		          thread_record,
+		          fshfs_test_thread_record_data1,
+		          42,
+		          &error );
+
+		if( fshfs_test_malloc_attempts_before_fail != -1 )
+		{
+			fshfs_test_malloc_attempts_before_fail = -1;
+		}
+		else
+		{
+			FSHFS_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			FSHFS_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+#if defined( OPTIMIZATION_DISABLED )
+
+	for( test_number = 0;
+	     test_number < number_of_memcpy_fail_tests;
+	     test_number++ )
+	{
+		fshfs_test_memcpy_attempts_before_fail = test_number;
+
+		result = libfshfs_thread_record_read_data(
+		          thread_record,
+		          fshfs_test_thread_record_data1,
+		          42,
+		          &error );
+
+		if( fshfs_test_memcpy_attempts_before_fail != -1 )
+		{
+			fshfs_test_memcpy_attempts_before_fail = -1;
+		}
+		else
+		{
+			FSHFS_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			FSHFS_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+#endif /* defined( OPTIMIZATION_DISABLED ) */
+#endif /* defined( HAVE_FSHFS_TEST_MEMORY ) */
 
 	/* Clean up
 	 */

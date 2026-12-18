@@ -115,9 +115,9 @@ libfshfs_la_LIBADD = \
 libfshfs_la_LDFLAGS = -no-undefined -version-info 1:0:0
 
 EXTRA_DIST = \
-	libfshfs_definitions.h.in \
 	libfshfs.rc \
-	libfshfs.rc.in
+	libfshfs.rc.in \
+	libfshfs_definitions.h.in
 
 DISTCLEANFILES = \
 	libfshfs_definitions.h \

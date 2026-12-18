@@ -1054,13 +1054,13 @@ int libfshfs_file_record_read_data(
 	return( 1 );
 
 on_error:
-	if( resource_fork_descriptor == NULL )
+	if( resource_fork_descriptor != NULL )
 	{
 		libfshfs_fork_descriptor_free(
 		 &resource_fork_descriptor,
 		 NULL );
 	}
-	if( file_record->data_fork_descriptor == NULL )
+	if( file_record->data_fork_descriptor != NULL )
 	{
 		libfshfs_fork_descriptor_free(
 		 &( file_record->data_fork_descriptor ),

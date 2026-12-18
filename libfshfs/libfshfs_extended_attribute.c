@@ -603,8 +603,8 @@ int libfshfs_internal_extended_attribute_get_data_stream(
 		          fork_descriptor,
 		          error );
 	}
-/* TODO add support for LIBFSHFS_ATTRIBUTE_RECORD_TYPE_EXTENTS
- */
+	/* TODO add support for LIBFSHFS_ATTRIBUTE_RECORD_TYPE_EXTENTS
+	 */
 	else
 	{
 		libcerror_error_set(
@@ -638,7 +638,6 @@ on_error:
 		 NULL );
 	}
 	return( -1 );
-
 }
 
 /* Reads data at the current offset into a buffer

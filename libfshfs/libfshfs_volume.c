@@ -1132,8 +1132,8 @@ int libfshfs_internal_volume_open_read(
 		catalog_file_fork_descriptor = internal_volume->master_directory_block->catalog_file_fork_descriptor;
 #endif
 
-/* TODO impement classic HFS support
- */
+		/* TODO implement classic HFS support
+		 */
 		libcerror_error_set(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,

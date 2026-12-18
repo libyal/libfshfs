@@ -452,6 +452,11 @@ int fshfs_test_btree_node_vector_get_node_by_number(
 	int entry_index                                 = 0;
 	int result                                      = 0;
 
+#if defined( HAVE_FSHFS_TEST_MEMORY )
+	int number_of_malloc_fail_tests                 = 5;
+	int test_number                                 = 0;
+#endif
+
 	/* Prepare a valid 512-byte B-tree leaf node at block 1 (offset 512)
 	 */
 	if( memory_set(
@@ -707,6 +712,271 @@ int fshfs_test_btree_node_vector_get_node_by_number(
 
 	libcerror_error_free(
 	 &error );
+
+	/* Test invalid io_handle, block_size, node_size, and out-of-bounds extent
+	 */
+	btree_node_vector->io_handle = NULL;
+
+	result = libfshfs_btree_node_vector_get_node_by_number(
+	          btree_node_vector,
+	          file_io_handle,
+	          node_cache,
+	          0,
+	          0,
+	          &node,
+	          &error );
+
+	btree_node_vector->io_handle = io_handle;
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	io_handle->block_size = 0;
+
+	result = libfshfs_btree_node_vector_get_node_by_number(
+	          btree_node_vector,
+	          file_io_handle,
+	          node_cache,
+	          0,
+	          0,
+	          &node,
+	          &error );
+
+	io_handle->block_size = 512;
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	btree_node_vector->node_size = 0;
+
+	result = libfshfs_btree_node_vector_get_node_by_number(
+	          btree_node_vector,
+	          file_io_handle,
+	          node_cache,
+	          0,
+	          0,
+	          &node,
+	          &error );
+
+	btree_node_vector->node_size = 512;
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test reading node at depth 1 with second extent and corrupt/missing extents
+	 */
+	btree_node_vector->number_of_nodes = 2;
+
+	result = libfshfs_btree_node_vector_get_node_by_number(
+	          btree_node_vector,
+	          file_io_handle,
+	          node_cache,
+	          1,
+	          1,
+	          &node,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test reading corrupt node (invalid number_of_records) via file_io_handle
+	 */
+	volume_data[ 512 + 10 ] = 0xff;
+	volume_data[ 512 + 11 ] = 0xff;
+
+	result = libfshfs_btree_node_vector_get_node_by_number(
+	          btree_node_vector,
+	          file_io_handle,
+	          node_cache,
+	          2,
+	          0,
+	          &node,
+	          &error );
+
+	volume_data[ 512 + 10 ] = 0x00;
+	volume_data[ 512 + 11 ] = 0x00;
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test missing extents array and out-of-bounds block_number
+	 */
+	btree_node_vector->extents = NULL;
+
+	result = libfshfs_btree_node_vector_get_node_by_number(
+	          btree_node_vector,
+	          file_io_handle,
+	          node_cache,
+	          3,
+	          0,
+	          &node,
+	          &error );
+
+	btree_node_vector->extents = extents;
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test second extent with NULL entry and block_number overflow
+	 */
+	result = libcdata_array_append_entry(
+	          extents,
+	          &entry_index,
+	          NULL,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfshfs_btree_node_vector_get_node_by_number(
+	          btree_node_vector,
+	          file_io_handle,
+	          node_cache,
+	          4,
+	          1,
+	          &node,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_extent_initialize(
+	          &extent,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	extent->block_number     = 0xffffffffUL;
+	extent->number_of_blocks = 1;
+	io_handle->block_size    = 0x80000001UL;
+
+	result = libcdata_array_set_entry_by_index(
+	          extents,
+	          1,
+	          (intptr_t *) extent,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	extent = NULL;
+
+	/* Temporarily set extent 0 blocks to 0 so extent 1 is inspected
+	 */
+	result = libcdata_array_get_entry_by_index(
+	          extents,
+	          0,
+	          (intptr_t **) &extent,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	extent->number_of_blocks = 0;
+
+	result = libfshfs_btree_node_vector_get_node_by_number(
+	          btree_node_vector,
+	          file_io_handle,
+	          node_cache,
+	          5,
+	          0,
+	          &node,
+	          &error );
+
+	extent->number_of_blocks           = 1;
+	extent                             = NULL;
+	io_handle->block_size              = 512;
+	btree_node_vector->number_of_nodes = 1;
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+#if defined( HAVE_FSHFS_TEST_MEMORY )
+
+	for( test_number = 0;
+	     test_number < number_of_malloc_fail_tests;
+	     test_number++ )
+	{
+		fshfs_test_malloc_attempts_before_fail = test_number;
+
+		result = libfshfs_btree_node_vector_get_node_by_number(
+		          btree_node_vector,
+		          file_io_handle,
+		          node_cache,
+		          6,
+		          0,
+		          &node,
+		          &error );
+
+		if( fshfs_test_malloc_attempts_before_fail != -1 )
+		{
+			fshfs_test_malloc_attempts_before_fail = -1;
+		}
+		else
+		{
+			FSHFS_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			FSHFS_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+#endif /* defined( HAVE_FSHFS_TEST_MEMORY ) */
 
 	/* Clean up
 	 */

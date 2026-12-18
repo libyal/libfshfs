@@ -217,8 +217,8 @@ int fshfs_test_huffman_tree_initialize(
 	int result                            = 0;
 
 #if defined( HAVE_FSHFS_TEST_MEMORY )
-	int number_of_malloc_fail_tests       = 1;
-	int number_of_memset_fail_tests       = 1;
+	int number_of_malloc_fail_tests       = 3;
+	int number_of_memset_fail_tests       = 3;
 	int test_number                       = 0;
 #endif
 
@@ -289,6 +289,60 @@ int fshfs_test_huffman_tree_initialize(
 	          &error );
 
 	huffman_tree = NULL;
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_huffman_tree_initialize(
+	          &huffman_tree,
+	          -1,
+	          15,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_huffman_tree_initialize(
+	          &huffman_tree,
+	          32769,
+	          15,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_huffman_tree_initialize(
+	          &huffman_tree,
+	          288,
+	          33,
+	          &error );
 
 	FSHFS_TEST_ASSERT_EQUAL_INT(
 	 "result",
@@ -581,6 +635,60 @@ int fshfs_test_huffman_tree_build(
 	libcerror_error_free(
 	 &error );
 
+	result = libfshfs_huffman_tree_initialize(
+	          &huffman_tree,
+	          -1,
+	          15,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_huffman_tree_initialize(
+	          &huffman_tree,
+	          32769,
+	          15,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_huffman_tree_initialize(
+	          &huffman_tree,
+	          288,
+	          33,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
 #if defined( HAVE_FSHFS_TEST_MEMORY )
 
 	/* Test libfshfs_huffman_tree_build with malloc failing
@@ -644,8 +752,98 @@ int fshfs_test_huffman_tree_build(
 #endif /* defined( OPTIMIZATION_DISABLED ) */
 #endif /* defined( HAVE_FSHFS_TEST_MEMORY ) */
 
-	/* TODO test errornous data
+	/* Test empty tree (all code sizes 0 -> returns 0)
 	 */
+	for( symbol = 0;
+	     symbol < 10;
+	     symbol++ )
+	{
+		code_size_array[ symbol ] = 0;
+	}
+	result = libfshfs_huffman_tree_build(
+	          huffman_tree,
+	          code_size_array,
+	          10,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	FSHFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test code size exceeding maximum code size
+	 */
+	code_size_array[ 0 ] = 16;
+
+	result = libfshfs_huffman_tree_build(
+	          huffman_tree,
+	          code_size_array,
+	          10,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test over-subscribed code sizes (3 symbols of length 1)
+	 */
+	code_size_array[ 0 ] = 1;
+	code_size_array[ 1 ] = 1;
+	code_size_array[ 2 ] = 1;
+
+	result = libfshfs_huffman_tree_build(
+	          huffman_tree,
+	          code_size_array,
+	          3,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test invalid maximum_code_size in tree struct
+	 */
+	huffman_tree->maximum_code_size = 0;
+
+	result = libfshfs_huffman_tree_build(
+	          huffman_tree,
+	          code_size_array,
+	          3,
+	          &error );
+
+	huffman_tree->maximum_code_size = 15;
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
 
 	/* Clean up
 	 */
@@ -868,6 +1066,85 @@ int fshfs_test_huffman_tree_get_symbol_from_bit_stream(
 	          &error );
 
 	bit_stream->byte_stream_offset = 2;
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test invalid Huffman code in incomplete tree
+	 */
+	result = libfshfs_huffman_tree_free(
+	          &huffman_tree,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfshfs_huffman_tree_initialize(
+	          &huffman_tree,
+	          4,
+	          2,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	code_size_array[ 0 ] = 1;
+	code_size_array[ 1 ] = 0;
+
+	result = libfshfs_huffman_tree_build(
+	          huffman_tree,
+	          code_size_array,
+	          2,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfshfs_bit_stream_free(
+	          &bit_stream,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	code_size_array[ 0 ] = 0xff;
+	code_size_array[ 1 ] = 0xff;
+
+	result = libfshfs_bit_stream_initialize(
+	          &bit_stream,
+	          code_size_array,
+	          2,
+	          0,
+	          LIBFSHFS_BIT_STREAM_STORAGE_TYPE_BYTE_BACK_TO_FRONT,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfshfs_huffman_tree_get_symbol_from_bit_stream(
+	          huffman_tree,
+	          bit_stream,
+	          &symbol,
+	          &error );
 
 	FSHFS_TEST_ASSERT_EQUAL_INT(
 	 "result",

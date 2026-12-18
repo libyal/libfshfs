@@ -21,6 +21,7 @@
 
 #include <common.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <types.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
@@ -868,6 +869,693 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libfshfs_attribute_record_read_data function
+ * Returns 1 if successful or 0 if not
+ */
+int fshfs_test_attribute_record_read_data(
+     void )
+{
+	uint8_t inline_data[ 20 ];
+	uint8_t fork_record_data[ 88 ];
+	uint8_t extents_record_data[ 72 ];
+	uint8_t invalid_type_data[ 16 ];
+
+	libcerror_error_t *error                      = NULL;
+	libfshfs_attribute_record_t *attribute_record = NULL;
+	void *memset_result                           = NULL;
+	int result                                    = 0;
+
+#if defined( HAVE_FSHFS_TEST_MEMORY )
+	int number_of_malloc_fail_tests               = 2;
+	int test_number                               = 0;
+
+#if defined( OPTIMIZATION_DISABLED )
+	int number_of_memcpy_fail_tests               = 1;
+#endif
+#endif /* defined( HAVE_FSHFS_TEST_MEMORY ) */
+
+	memset_result = memory_set(
+	                 inline_data,
+	                 0,
+	                 20 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
+	inline_data[ 3 ]  = 0x10;
+	inline_data[ 15 ] = 4;
+	inline_data[ 16 ] = 't';
+	inline_data[ 17 ] = 'e';
+	inline_data[ 18 ] = 's';
+	inline_data[ 19 ] = 't';
+
+	memset_result = memory_set(
+	                 fork_record_data,
+	                 0,
+	                 88 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
+	fork_record_data[ 3 ]      = 0x20;
+	fork_record_data[ 8 + 7 ]  = 16;
+	fork_record_data[ 8 + 15 ] = 1;
+
+	memset_result = memory_set(
+	                 extents_record_data,
+	                 0,
+	                 72 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
+	extents_record_data[ 3 ]      = 0x30;
+	extents_record_data[ 8 + 3 ]  = 5;
+	extents_record_data[ 8 + 7 ]  = 2;
+
+	memset_result = memory_set(
+	                 invalid_type_data,
+	                 0,
+	                 16 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
+	invalid_type_data[ 3 ] = 0x99;
+
+	/* Test regular inline data (0x10)
+	 */
+	result = libfshfs_attribute_record_initialize(
+	          &attribute_record,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfshfs_attribute_record_read_data(
+	          attribute_record,
+	          inline_data,
+	          20,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSHFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfshfs_attribute_record_free(
+	          &attribute_record,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test regular fork data (0x20)
+	 */
+	result = libfshfs_attribute_record_initialize(
+	          &attribute_record,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfshfs_attribute_record_read_data(
+	          attribute_record,
+	          fork_record_data,
+	          88,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSHFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfshfs_attribute_record_free(
+	          &attribute_record,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test regular extents (0x30)
+	 */
+	result = libfshfs_attribute_record_initialize(
+	          &attribute_record,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfshfs_attribute_record_read_data(
+	          attribute_record,
+	          extents_record_data,
+	          72,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSHFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libfshfs_attribute_record_read_data(
+	          NULL,
+	          inline_data,
+	          20,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_attribute_record_read_data(
+	          attribute_record,
+	          NULL,
+	          20,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_attribute_record_read_data(
+	          attribute_record,
+	          inline_data,
+	          2,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_attribute_record_read_data(
+	          attribute_record,
+	          inline_data,
+	          (size_t) SSIZE_MAX + 1,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_attribute_record_read_data(
+	          attribute_record,
+	          invalid_type_data,
+	          16,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_attribute_record_read_data(
+	          attribute_record,
+	          fork_record_data,
+	          20,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_attribute_record_read_data(
+	          attribute_record,
+	          inline_data,
+	          18,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+#if defined( HAVE_FSHFS_TEST_MEMORY )
+
+	for( test_number = 0;
+	     test_number < number_of_malloc_fail_tests;
+	     test_number++ )
+	{
+		fshfs_test_malloc_attempts_before_fail = test_number;
+
+		result = libfshfs_attribute_record_read_data(
+		          attribute_record,
+		          inline_data,
+		          20,
+		          &error );
+
+		if( fshfs_test_malloc_attempts_before_fail != -1 )
+		{
+			fshfs_test_malloc_attempts_before_fail = -1;
+
+			libfshfs_attribute_record_free(
+			 &attribute_record,
+			 NULL );
+
+			result = libfshfs_attribute_record_initialize(
+			          &attribute_record,
+			          &error );
+
+			FSHFS_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 1 );
+		}
+		else
+		{
+			FSHFS_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			FSHFS_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+	for( test_number = 0;
+	     test_number < number_of_malloc_fail_tests;
+	     test_number++ )
+	{
+		fshfs_test_malloc_attempts_before_fail = test_number;
+
+		result = libfshfs_attribute_record_read_data(
+		          attribute_record,
+		          fork_record_data,
+		          88,
+		          &error );
+
+		if( fshfs_test_malloc_attempts_before_fail != -1 )
+		{
+			fshfs_test_malloc_attempts_before_fail = -1;
+
+			libfshfs_attribute_record_free(
+			 &attribute_record,
+			 NULL );
+
+			result = libfshfs_attribute_record_initialize(
+			          &attribute_record,
+			          &error );
+
+			FSHFS_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 1 );
+		}
+		else
+		{
+			FSHFS_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			FSHFS_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+#if defined( OPTIMIZATION_DISABLED )
+
+	for( test_number = 0;
+	     test_number < number_of_memcpy_fail_tests;
+	     test_number++ )
+	{
+		fshfs_test_memcpy_attempts_before_fail = test_number;
+
+		result = libfshfs_attribute_record_read_data(
+		          attribute_record,
+		          inline_data,
+		          20,
+		          &error );
+
+		if( fshfs_test_memcpy_attempts_before_fail != -1 )
+		{
+			fshfs_test_memcpy_attempts_before_fail = -1;
+		}
+		else
+		{
+			FSHFS_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			FSHFS_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+#endif /* defined( OPTIMIZATION_DISABLED ) */
+#endif /* defined( HAVE_FSHFS_TEST_MEMORY ) */
+
+	result = libfshfs_attribute_record_free(
+	          &attribute_record,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( attribute_record != NULL )
+	{
+		libfshfs_attribute_record_free(
+		 &attribute_record,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libfshfs_attribute_record_set_name function
+ * Returns 1 if successful or 0 if not
+ */
+int fshfs_test_attribute_record_set_name(
+     void )
+{
+	uint8_t name_data[ 8 ]                        = { 0, 't', 0, 'e', 0, 's', 0, 't' };
+
+	libcerror_error_t *error                      = NULL;
+	libfshfs_attribute_record_t *attribute_record = NULL;
+	int result                                    = 0;
+
+#if defined( HAVE_FSHFS_TEST_MEMORY )
+	int number_of_malloc_fail_tests               = 1;
+	int test_number                               = 0;
+
+#if defined( OPTIMIZATION_DISABLED )
+	int number_of_memcpy_fail_tests               = 1;
+#endif
+#endif /* defined( HAVE_FSHFS_TEST_MEMORY ) */
+
+	result = libfshfs_attribute_record_initialize(
+	          &attribute_record,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test error cases before name is set
+	 */
+	result = libfshfs_attribute_record_set_name(
+	          NULL,
+	          name_data,
+	          8,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_attribute_record_set_name(
+	          attribute_record,
+	          NULL,
+	          8,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_attribute_record_set_name(
+	          attribute_record,
+	          name_data,
+	          (size_t) MEMORY_MAXIMUM_ALLOCATION_SIZE + 1,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+#if defined( HAVE_FSHFS_TEST_MEMORY )
+
+	for( test_number = 0;
+	     test_number < number_of_malloc_fail_tests;
+	     test_number++ )
+	{
+		fshfs_test_malloc_attempts_before_fail = test_number;
+
+		result = libfshfs_attribute_record_set_name(
+		          attribute_record,
+		          name_data,
+		          8,
+		          &error );
+
+		if( fshfs_test_malloc_attempts_before_fail != -1 )
+		{
+			fshfs_test_malloc_attempts_before_fail = -1;
+		}
+		else
+		{
+			FSHFS_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			FSHFS_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+#if defined( OPTIMIZATION_DISABLED )
+
+	for( test_number = 0;
+	     test_number < number_of_memcpy_fail_tests;
+	     test_number++ )
+	{
+		fshfs_test_memcpy_attempts_before_fail = test_number;
+
+		result = libfshfs_attribute_record_set_name(
+		          attribute_record,
+		          name_data,
+		          8,
+		          &error );
+
+		if( fshfs_test_memcpy_attempts_before_fail != -1 )
+		{
+			fshfs_test_memcpy_attempts_before_fail = -1;
+		}
+		else
+		{
+			FSHFS_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			FSHFS_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+#endif /* defined( OPTIMIZATION_DISABLED ) */
+#endif /* defined( HAVE_FSHFS_TEST_MEMORY ) */
+
+	/* Test regular case: zero-length name then non-empty name
+	 */
+	result = libfshfs_attribute_record_set_name(
+	          attribute_record,
+	          name_data,
+	          0,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSHFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfshfs_attribute_record_set_name(
+	          attribute_record,
+	          name_data,
+	          8,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSHFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error case: name already set
+	 */
+	result = libfshfs_attribute_record_set_name(
+	          attribute_record,
+	          name_data,
+	          8,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_attribute_record_free(
+	          &attribute_record,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( attribute_record != NULL )
+	{
+		libfshfs_attribute_record_free(
+		 &attribute_record,
+		 NULL );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBFSHFS_DLL_IMPORT ) */
 
 /* The main program
@@ -904,11 +1592,13 @@ int main(
 	 "libfshfs_attribute_record_free",
 	 fshfs_test_attribute_record_free );
 
-	/* TODO add tests for libfshfs_attribute_record_read_data
-	 */
+	FSHFS_TEST_RUN(
+	 "libfshfs_attribute_record_read_data",
+	 fshfs_test_attribute_record_read_data );
 
-	/* TODO add tests for libfshfs_attribute_record_set_name
-	 */
+	FSHFS_TEST_RUN(
+	 "libfshfs_attribute_record_set_name",
+	 fshfs_test_attribute_record_set_name );
 
 #if !defined( __BORLANDC__ ) || ( __BORLANDC__ >= 0x0560 )
 

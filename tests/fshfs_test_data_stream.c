@@ -69,6 +69,12 @@ int fshfs_test_data_stream_operations(
 	int number_of_extents                       = 0;
 	int result                                  = 0;
 
+#if defined( HAVE_FSHFS_TEST_MEMORY )
+	int number_of_malloc_fail_tests             = 8;
+	int number_of_memset_fail_tests             = 2;
+	int test_number                             = 0;
+#endif
+
 	if( memory_set(
 	     volume_data,
 	     0,
@@ -388,6 +394,172 @@ int fshfs_test_data_stream_operations(
 	libcerror_error_free(
 	 &error );
 
+	result = libfshfs_data_stream_get_size(
+	          data_stream,
+	          NULL,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_data_stream_get_offset(
+	          data_stream,
+	          NULL,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	read_count = libfshfs_data_stream_read_buffer(
+	              data_stream,
+	              NULL,
+	              16,
+	              &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	read_count = libfshfs_data_stream_read_buffer_at_offset(
+	              data_stream,
+	              NULL,
+	              16,
+	              0,
+	              &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	offset = libfshfs_data_stream_seek_offset(
+	          data_stream,
+	          0,
+	          -1,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT64(
+	 "offset",
+	 offset,
+	 (off64_t) -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_data_stream_get_number_of_extents(
+	          data_stream,
+	          NULL,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_data_stream_get_extent_by_index(
+	          NULL,
+	          0,
+	          &extent_offset,
+	          &extent_size,
+	          &extent_flags,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_data_stream_get_extent_by_index(
+	          data_stream,
+	          0,
+	          NULL,
+	          &extent_size,
+	          &extent_flags,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_data_stream_get_extent_by_index(
+	          data_stream,
+	          0,
+	          &extent_offset,
+	          NULL,
+	          &extent_flags,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_data_stream_get_extent_by_index(
+	          data_stream,
+	          0,
+	          &extent_offset,
+	          &extent_size,
+	          NULL,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test initialize already set
+	 */
+	result = libfshfs_data_stream_initialize(
+	          &data_stream,
+	          io_handle,
+	          file_io_handle,
+	          file_system,
+	          100,
+	          fork_descriptor,
+	          LIBFSHFS_FORK_TYPE_DATA,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
 	/* Clean up
 	 */
 	result = libfshfs_data_stream_free(
@@ -402,6 +574,138 @@ int fshfs_test_data_stream_operations(
 	FSHFS_TEST_ASSERT_IS_NULL(
 	 "data_stream",
 	 data_stream );
+
+	result = libfshfs_data_stream_initialize(
+	          &data_stream,
+	          NULL,
+	          file_io_handle,
+	          file_system,
+	          100,
+	          fork_descriptor,
+	          LIBFSHFS_FORK_TYPE_DATA,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_data_stream_initialize(
+	          &data_stream,
+	          io_handle,
+	          file_io_handle,
+	          NULL,
+	          100,
+	          fork_descriptor,
+	          LIBFSHFS_FORK_TYPE_DATA,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+#if defined( HAVE_FSHFS_TEST_MEMORY )
+
+	for( test_number = 0;
+	     test_number < number_of_malloc_fail_tests;
+	     test_number++ )
+	{
+		fshfs_test_malloc_attempts_before_fail = test_number;
+
+		result = libfshfs_data_stream_initialize(
+		          &data_stream,
+		          io_handle,
+		          file_io_handle,
+		          file_system,
+		          100,
+		          fork_descriptor,
+		          LIBFSHFS_FORK_TYPE_DATA,
+		          &error );
+
+		if( fshfs_test_malloc_attempts_before_fail != -1 )
+		{
+			fshfs_test_malloc_attempts_before_fail = -1;
+
+			if( data_stream != NULL )
+			{
+				libfshfs_data_stream_free(
+				 &data_stream,
+				 NULL );
+			}
+		}
+		else
+		{
+			FSHFS_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			FSHFS_TEST_ASSERT_IS_NULL(
+			 "data_stream",
+			 data_stream );
+
+			FSHFS_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+	for( test_number = 0;
+	     test_number < number_of_memset_fail_tests;
+	     test_number++ )
+	{
+		fshfs_test_memset_attempts_before_fail = test_number;
+
+		result = libfshfs_data_stream_initialize(
+		          &data_stream,
+		          io_handle,
+		          file_io_handle,
+		          file_system,
+		          100,
+		          fork_descriptor,
+		          LIBFSHFS_FORK_TYPE_DATA,
+		          &error );
+
+		if( fshfs_test_memset_attempts_before_fail != -1 )
+		{
+			fshfs_test_memset_attempts_before_fail = -1;
+
+			if( data_stream != NULL )
+			{
+				libfshfs_data_stream_free(
+				 &data_stream,
+				 NULL );
+			}
+		}
+		else
+		{
+			FSHFS_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			FSHFS_TEST_ASSERT_IS_NULL(
+			 "data_stream",
+			 data_stream );
+
+			FSHFS_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+#endif /* defined( HAVE_FSHFS_TEST_MEMORY ) */
 
 	result = libfshfs_data_stream_initialize(
 	          NULL,

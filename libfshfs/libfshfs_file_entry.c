@@ -5416,8 +5416,8 @@ int libfshfs_internal_file_entry_get_data_size(
 			}
 			if( internal_file_entry->compressed_data_attribute_record->record_type != LIBFSHFS_ATTRIBUTE_RECORD_TYPE_INLINE_DATA )
 			{
-/* TODO add support for additional attribute record types
- */
+				/* TODO add support for additional attribute record types
+				 */
 				libcerror_error_set(
 				 error,
 				 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,

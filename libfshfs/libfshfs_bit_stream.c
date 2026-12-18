@@ -192,7 +192,7 @@ int libfshfs_bit_stream_free(
 }
 
 /* Retrieves a value from the bit stream
- * Returns 1 on success or -1 on error
+ * Returns 1 if successful or -1 on error
  */
 int libfshfs_bit_stream_get_value(
      libfshfs_bit_stream_t *bit_stream,

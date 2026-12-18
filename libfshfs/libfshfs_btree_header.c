@@ -280,8 +280,8 @@ int libfshfs_btree_header_read_data(
 		 function,
 		 value_32bit );
 
-/* TODO show different debug info for HFS
- */
+		/* TODO show different debug info for HFS
+		 */
 
 		byte_stream_copy_to_uint16_big_endian(
 		 ( (fshfs_btree_header_record_t *) data )->unknown1,
@@ -331,8 +331,8 @@ int libfshfs_btree_header_read_data(
 	}
 #endif /* defined( HAVE_DEBUG_OUTPUT ) */
 
-/* TODO check if node side is supported: 512 or 4096
- */
+	/* TODO check if node size is supported: 512 or 4096
+	 */
 	return( 1 );
 }
 

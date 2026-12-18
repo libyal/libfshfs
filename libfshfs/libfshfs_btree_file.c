@@ -384,7 +384,7 @@ int libfshfs_btree_file_read_file_io_handle(
 			 error,
 			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 			 LIBCERROR_RUNTIME_ERROR_UNSUPPORTED_VALUE,
-			 "%s: unuspported B-tree header node type.",
+			 "%s: unsupported B-tree header node type.",
 			 function );
 
 			goto on_error;

@@ -245,7 +245,7 @@ int libfshfs_huffman_tree_free(
 }
 
 /* Builds the Huffman tree
- * Returns 1 on success, 0 if the tree is empty or -1 on error
+ * Returns 1 if successful, 0 if the tree is empty or -1 on error
  */
 int libfshfs_huffman_tree_build(
      libfshfs_huffman_tree_t *huffman_tree,
@@ -460,7 +460,7 @@ on_error:
 }
 
 /* Retrieves a symbol based on the Huffman code read from the bit-stream
- * Returns 1 on success or -1 on error
+ * Returns 1 if successful or -1 on error
  */
 int libfshfs_huffman_tree_get_symbol_from_bit_stream(
      libfshfs_huffman_tree_t *huffman_tree,
@@ -511,8 +511,8 @@ int libfshfs_huffman_tree_get_symbol_from_bit_stream(
 
 		return( -1 );
 	}
-/* TODO get maximum_code_size of bits into local bit buffer
- */
+	/* TODO get maximum_code_size of bits into local bit buffer
+	 */
 
 	for( bit_index = 1;
 	     bit_index <= huffman_tree->maximum_code_size;

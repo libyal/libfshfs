@@ -390,6 +390,23 @@ int fshfs_test_file_system_functions(
 	 result,
 	 1 );
 
+	/* Test attributes file already set
+	 */
+	result = libfshfs_file_system_read_attributes_file(
+	          file_system,
+	          io_handle,
+	          NULL,
+	          fork_descriptor,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
 	result = libfshfs_file_system_read_extents_file(
 	          file_system,
 	          io_handle,
@@ -401,6 +418,347 @@ int fshfs_test_file_system_functions(
 	 "result",
 	 result,
 	 1 );
+
+	/* Test extents file already set
+	 */
+	result = libfshfs_file_system_read_extents_file(
+	          file_system,
+	          io_handle,
+	          NULL,
+	          fork_descriptor,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test empty catalog fork and already set
+	 */
+	result = libfshfs_file_system_read_catalog_file(
+	          file_system,
+	          io_handle,
+	          NULL,
+	          fork_descriptor,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfshfs_file_system_read_catalog_file(
+	          file_system,
+	          io_handle,
+	          NULL,
+	          fork_descriptor,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Re-initialize file_system to test fork_descriptor == NULL, io_handle == NULL,
+	 * and extents overflow error paths
+	 */
+	result = libfshfs_file_system_free(
+	          &file_system,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfshfs_file_system_initialize(
+	          &file_system,
+	          1,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfshfs_file_system_read_attributes_file(
+	          file_system,
+	          io_handle,
+	          NULL,
+	          NULL,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_file_system_read_catalog_file(
+	          file_system,
+	          io_handle,
+	          NULL,
+	          NULL,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_file_system_read_extents_file(
+	          file_system,
+	          io_handle,
+	          NULL,
+	          NULL,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test io_handle == NULL triggering read_file_io_handle failure + on_error cleanup
+	 */
+	result = libfshfs_file_system_read_attributes_file(
+	          file_system,
+	          NULL,
+	          NULL,
+	          fork_descriptor,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_file_system_read_catalog_file(
+	          file_system,
+	          NULL,
+	          NULL,
+	          fork_descriptor,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_file_system_read_extents_file(
+	          file_system,
+	          NULL,
+	          NULL,
+	          fork_descriptor,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test extents overflow error paths in read_attributes_file, read_catalog_file, get_extents
+	 */
+	fork_descriptor->number_of_blocks            = 10;
+	fork_descriptor->number_of_blocks_in_extents = 1;
+
+	result = libfshfs_file_system_read_attributes_file(
+	          file_system,
+	          io_handle,
+	          NULL,
+	          fork_descriptor,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_file_system_read_catalog_file(
+	          file_system,
+	          io_handle,
+	          NULL,
+	          fork_descriptor,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_file_system_get_extents(
+	          file_system,
+	          NULL,
+	          16,
+	          LIBFSHFS_FORK_TYPE_DATA,
+	          fork_descriptor,
+	          &array,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	fork_descriptor->number_of_blocks            = 0;
+	fork_descriptor->number_of_blocks_in_extents = 0;
+
+	/* Test NULL output pointer error cases on lookups
+	 */
+	result = libfshfs_file_system_get_directory_entry_by_utf8_name(
+	          file_system,
+	          io_handle,
+	          NULL,
+	          2,
+	          (uint8_t *) "test",
+	          4,
+	          NULL,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_file_system_get_directory_entry_by_utf8_path(
+	          file_system,
+	          io_handle,
+	          NULL,
+	          (uint8_t *) "/test",
+	          5,
+	          NULL,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_file_system_get_directory_entry_by_utf16_name(
+	          file_system,
+	          io_handle,
+	          NULL,
+	          2,
+	          utf16_name,
+	          4,
+	          NULL,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_file_system_get_directory_entry_by_utf16_path(
+	          file_system,
+	          io_handle,
+	          NULL,
+	          utf16_path,
+	          5,
+	          NULL,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_file_system_get_directory_entries(
+	          file_system,
+	          io_handle,
+	          NULL,
+	          2,
+	          NULL,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test invalid UTF-8/UTF-16 name causing hash failure
+	 */
+	result = libfshfs_file_system_get_directory_entry_by_utf8_name(
+	          file_system,
+	          io_handle,
+	          NULL,
+	          2,
+	          NULL,
+	          4,
+	          &directory_entry,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_file_system_get_directory_entry_by_utf16_name(
+	          file_system,
+	          io_handle,
+	          NULL,
+	          2,
+	          NULL,
+	          4,
+	          &directory_entry,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
 
 	/* Test get_directory_entry_by_identifier error cases
 	 */

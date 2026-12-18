@@ -1672,7 +1672,10 @@ on_error:
 int fshfs_test_deflate_calculate_adler32(
      void )
 {
+	uint8_t large_data[ 6000 ];
+
 	libcerror_error_t *error = NULL;
+	void *memset_result      = NULL;
 	uint32_t checksum        = 0;
 	int result               = 0;
 
@@ -1694,6 +1697,33 @@ int fshfs_test_deflate_calculate_adler32(
 	 "checksum",
 	 checksum,
 	 (uint32_t) 0x304a56a4UL );
+
+	FSHFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test large buffer of 0xff to cover modulo reduction branches
+	 */
+	memset_result = memory_set(
+	                 large_data,
+	                 0xff,
+	                 6000 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
+	result = libfshfs_deflate_calculate_adler32(
+	          &checksum,
+	          large_data,
+	          6000,
+	          0xfff0fff0UL,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
 	FSHFS_TEST_ASSERT_IS_NULL(
 	 "error",
@@ -1775,6 +1805,10 @@ on_error:
 int fshfs_test_deflate_read_data_header(
      void )
 {
+	uint8_t preset_dict_data[ 8 ]   = { 0x78, 0xbb, 0x01, 0x02, 0x03, 0x04, 0x00, 0x00 };
+	uint8_t bad_method_data[ 2 ]    = { 0x77, 0x01 };
+	uint8_t bad_window_data[ 2 ]    = { 0x88, 0x01 };
+
 	libcerror_error_t *error        = NULL;
 	size_t uncompressed_data_offset = 0;
 	int result                      = 0;
@@ -1879,10 +1913,89 @@ int fshfs_test_deflate_read_data_header(
 	libcerror_error_free(
 	 &error );
 
-/* TODO test compression_method != 8
- */
-/* TODO test compression_window_size > 32768
- */
+	/* Test preset dictionary flag, compression_method != 8, and window_size > 32768
+	 */
+	uncompressed_data_offset = 0;
+
+	result = libfshfs_deflate_read_data_header(
+	          preset_dict_data,
+	          8,
+	          &uncompressed_data_offset,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSHFS_TEST_ASSERT_EQUAL_SIZE(
+	 "uncompressed_data_offset",
+	 uncompressed_data_offset,
+	 (size_t) 6 );
+
+	FSHFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	uncompressed_data_offset = 0;
+
+	result = libfshfs_deflate_read_data_header(
+	          preset_dict_data,
+	          4,
+	          &uncompressed_data_offset,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	uncompressed_data_offset = 0;
+
+	result = libfshfs_deflate_read_data_header(
+	          bad_method_data,
+	          2,
+	          &uncompressed_data_offset,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	uncompressed_data_offset = 0;
+
+	result = libfshfs_deflate_read_data_header(
+	          bad_window_data,
+	          2,
+	          &uncompressed_data_offset,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
 
 	return( 1 );
 
@@ -2686,6 +2799,493 @@ on_error:
 	return( 0 );
 }
 
+/* Tests deflate uncompressed, fixed Huffman, and error paths
+ * Returns 1 if successful or 0 if not
+ */
+int fshfs_test_deflate_additional_cases(
+     void )
+{
+	uint8_t z_fixed[ 29 ]             = {
+		0x78, 0x01, 0xf3, 0x48, 0xcd, 0xc9, 0xc9, 0xd7, 0x51, 0x48, 0xcb, 0xac, 0x48, 0x4d, 0x51, 0xf0,
+		0x28, 0x4d, 0x4b, 0xcb, 0x4d, 0xcc, 0x53, 0x04, 0x00, 0x51, 0x0d, 0x07, 0x57 };
+	uint8_t raw_fixed[ 23 ]           = {
+		0xf3, 0x48, 0xcd, 0xc9, 0xc9, 0xd7, 0x51, 0x48, 0xcb, 0xac, 0x48, 0x4d, 0x51, 0xf0, 0x28, 0x4d,
+		0x4b, 0xcb, 0x4d, 0xcc, 0x53, 0x04, 0x00 };
+	uint8_t z_stored[ 17 ]            = {
+		0x78, 0x01, 0x01, 0x06, 0x00, 0xf9, 0xff, 0x48, 0x65, 0x6c, 0x6c, 0x6f, 0x21, 0x07, 0xa2, 0x02,
+		0x16 };
+	uint8_t raw_stored[ 11 ]          = {
+		0x01, 0x06, 0x00, 0xf9, 0xff, 0x48, 0x65, 0x6c, 0x6c, 0x6f, 0x21 };
+	uint8_t raw_empty_stored[ 5 ]     = {
+		0x01, 0x00, 0x00, 0xff, 0xff };
+	uint8_t bad_stored_nlen[ 5 ]      = {
+		0x01, 0x04, 0x00, 0x00, 0x00 };
+	uint8_t trunc_stored[ 6 ]         = {
+		0x01, 0x10, 0x00, 0xef, 0xff, 0x41 };
+	uint8_t reserved_block[ 2 ]       = {
+		0x07, 0x00 };
+	uint8_t z_bad_checksum[ 17 ]      = {
+		0x78, 0x01, 0x01, 0x06, 0x00, 0xf9, 0xff, 0x48, 0x65, 0x6c, 0x6c, 0x6f, 0x21, 0x07, 0xa2, 0x02,
+		0x17 };
+	uint8_t z_bad_header[ 8 ]         = {
+		0x77, 0x01, 0x01, 0x00, 0x00, 0xff, 0xff, 0x00 };
+	uint8_t z_trunc[ 4 ]              = {
+		0x78, 0x01, 0x01, 0x00 };
+	uint8_t z_reserved[ 8 ]           = {
+		0x78, 0x01, 0x07, 0x00, 0x00, 0x00, 0x00, 0x01 };
+	uint8_t bad_dyn_dist[ 4 ]         = {
+		0x05, 0xc0, 0x0f, 0x00 };
+	uint8_t bad_dyn_trunc[ 2 ]        = {
+		0x05, 0x00 };
+	uint8_t uncompressed_data[ 64 ];
+
+	libfshfs_bit_stream_t *bit_stream = NULL;
+	libcerror_error_t *error          = NULL;
+	size_t uncompressed_data_size     = 0;
+	uint8_t block_type                = 0;
+	uint8_t last_block_flag           = 0;
+	int result                        = 0;
+
+	/* Test raw deflate fixed Huffman block
+	 */
+	uncompressed_data_size = 64;
+
+	result = libfshfs_deflate_decompress(
+	          raw_fixed,
+	          23,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSHFS_TEST_ASSERT_EQUAL_SIZE(
+	 "uncompressed_data_size",
+	 uncompressed_data_size,
+	 (size_t) 21 );
+
+	FSHFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test zlib fixed Huffman block
+	 */
+	uncompressed_data_size = 64;
+
+	result = libfshfs_deflate_decompress_zlib(
+	          z_fixed,
+	          29,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSHFS_TEST_ASSERT_EQUAL_SIZE(
+	 "uncompressed_data_size",
+	 uncompressed_data_size,
+	 (size_t) 21 );
+
+	FSHFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test raw deflate stored (uncompressed) block
+	 */
+	uncompressed_data_size = 64;
+
+	result = libfshfs_deflate_decompress(
+	          raw_stored,
+	          11,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSHFS_TEST_ASSERT_EQUAL_SIZE(
+	 "uncompressed_data_size",
+	 uncompressed_data_size,
+	 (size_t) 6 );
+
+	/* Test raw deflate empty stored block
+	 */
+	uncompressed_data_size = 64;
+
+	result = libfshfs_deflate_decompress(
+	          raw_empty_stored,
+	          5,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSHFS_TEST_ASSERT_EQUAL_SIZE(
+	 "uncompressed_data_size",
+	 uncompressed_data_size,
+	 (size_t) 0 );
+
+	/* Test zlib stored block
+	 */
+	uncompressed_data_size = 64;
+
+	result = libfshfs_deflate_decompress_zlib(
+	          z_stored,
+	          17,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSHFS_TEST_ASSERT_EQUAL_SIZE(
+	 "uncompressed_data_size",
+	 uncompressed_data_size,
+	 (size_t) 6 );
+
+	/* Test raw deflate error cases: buffer too small, bad NLEN, truncated stored,
+	 * reserved block type, 0-length input, > SSIZE_MAX output size, corrupt dynamic
+	 */
+	uncompressed_data_size = 2;
+
+	result = libfshfs_deflate_decompress(
+	          raw_stored,
+	          11,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	uncompressed_data_size = 4;
+
+	result = libfshfs_deflate_decompress(
+	          raw_fixed,
+	          23,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	uncompressed_data_size = 64;
+
+	result = libfshfs_deflate_decompress(
+	          bad_stored_nlen,
+	          5,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_deflate_decompress(
+	          trunc_stored,
+	          6,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_deflate_decompress(
+	          raw_stored,
+	          2,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_deflate_decompress(
+	          reserved_block,
+	          2,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_deflate_decompress(
+	          raw_stored,
+	          0,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	uncompressed_data_size = (size_t) SSIZE_MAX + 1;
+
+	result = libfshfs_deflate_decompress(
+	          raw_stored,
+	          11,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	uncompressed_data_size = 64;
+
+	result = libfshfs_deflate_decompress(
+	          bad_dyn_dist,
+	          4,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_deflate_decompress(
+	          bad_dyn_trunc,
+	          2,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test zlib error cases: bad checksum, bad header, truncated, reserved block, > SSIZE_MAX
+	 */
+	uncompressed_data_size = 64;
+
+	result = libfshfs_deflate_decompress_zlib(
+	          z_bad_checksum,
+	          17,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_deflate_decompress_zlib(
+	          z_bad_header,
+	          8,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_deflate_decompress_zlib(
+	          z_trunc,
+	          4,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_deflate_decompress_zlib(
+	          z_reserved,
+	          8,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	uncompressed_data_size = (size_t) SSIZE_MAX + 1;
+
+	result = libfshfs_deflate_decompress_zlib(
+	          z_stored,
+	          17,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test read_block_header NULL arguments and truncated stream
+	 */
+	result = libfshfs_bit_stream_initialize(
+	          &bit_stream,
+	          raw_stored,
+	          0,
+	          0,
+	          LIBFSHFS_BIT_STREAM_STORAGE_TYPE_BYTE_BACK_TO_FRONT,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfshfs_deflate_read_block_header(
+	          bit_stream,
+	          NULL,
+	          &last_block_flag,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_deflate_read_block_header(
+	          bit_stream,
+	          &block_type,
+	          NULL,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_deflate_read_block_header(
+	          bit_stream,
+	          &block_type,
+	          &last_block_flag,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_bit_stream_free(
+	          &bit_stream,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	return( 1 );
+
+on_error:
+	if( bit_stream != NULL )
+	{
+		libfshfs_bit_stream_free(
+		 &bit_stream,
+		 NULL );
+	}
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBFSHFS_DLL_IMPORT ) */
 
 /* The main program
@@ -2744,6 +3344,10 @@ int main(
 	FSHFS_TEST_RUN(
 	 "libfshfs_deflate_decompress_zlib",
 	 fshfs_test_deflate_decompress_zlib );
+
+	FSHFS_TEST_RUN(
+	 "libfshfs_deflate_additional_cases",
+	 fshfs_test_deflate_additional_cases );
 
 #endif /* defined( __GNUC__ ) && !defined( LIBFSHFS_DLL_IMPORT ) */
 

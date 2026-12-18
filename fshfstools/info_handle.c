@@ -1084,8 +1084,8 @@ int info_handle_hfs_time_value_fprint(
 
 			goto on_error;
 		}
-/* TODO handle HFS local time
- */
+		/* TODO handle HFS local time
+		 */
 		fprintf(
 		 info_handle->notify_stream,
 		 "%s: %" PRIs_SYSTEM " UTC\n",
@@ -1423,8 +1423,8 @@ int info_handle_file_entry_value_with_name_fprint(
 
 		goto on_error;
 	}
-/* TODO move into function
- */
+	/* TODO move into function
+	 */
 	if( ( file_mode & 0x0001 ) != 0 )
 	{
 		file_mode_string[ 9 ] = 'x';
@@ -2630,8 +2630,8 @@ int info_handle_file_entry_fprint_by_identifier(
 	else
 */
 	{
-/* TODO implement is allocated
- */
+		/* TODO implement is allocated
+		 */
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 		result = libfshfs_file_entry_get_utf16_name_size(
 		          file_entry,
@@ -3102,8 +3102,8 @@ int info_handle_volume_fprint(
 	 info_handle->notify_stream,
 	 "\n" );
 
-/* TODO print more info
- */
+	/* TODO print more info
+	 */
 
 	fprintf(
 	 info_handle->notify_stream,

@@ -364,7 +364,7 @@ int libfshfs_attribute_record_read_data(
 				 error,
 				 LIBCERROR_ERROR_DOMAIN_MEMORY,
 				 LIBCERROR_MEMORY_ERROR_COPY_FAILED,
-				 "%s: unable to copy name.",
+				 "%s: unable to copy inline data.",
 				 function );
 
 				goto on_error;
@@ -471,6 +471,14 @@ on_error:
 		libfshfs_fork_descriptor_free(
 		 &( attribute_record->fork_descriptor ),
 		 NULL );
+	}
+	if( attribute_record->inline_data != NULL )
+	{
+		memory_free(
+		 attribute_record->inline_data );
+
+		attribute_record->inline_data      = NULL;
+		attribute_record->inline_data_size = 0;
 	}
 	return( -1 );
 }

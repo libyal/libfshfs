@@ -678,6 +678,93 @@ int fshfs_test_decompress_data(
 	}
 #endif /* defined( HAVE_FSHFS_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED ) */
 
+	/* Test DEFLATE buffer too small (returns 0), corrupt DEFLATE data, corrupt LZVN,
+	 * and uncompressed marker (0xff) exceeding output buffer size
+	 */
+	uncompressed_data_size = 4;
+
+	result = libfshfs_decompress_data(
+	          fshfs_test_compression_deflate_compressed_data1,
+	          24,
+	          LIBFSHFS_COMPRESSION_METHOD_DEFLATE,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	FSHFS_TEST_ASSERT_NOT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	uncompressed_data_size = 32;
+
+	result = libfshfs_decompress_data(
+	          expected_uncompressed_data1,
+	          16,
+	          LIBFSHFS_COMPRESSION_METHOD_DEFLATE,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	uncompressed_data_size = 4;
+
+	result = libfshfs_decompress_data(
+	          fshfs_test_compression_lzvn_uncompressed_data1,
+	          17,
+	          LIBFSHFS_COMPRESSION_METHOD_LZVN,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	uncompressed_data_size = 32;
+
+	result = libfshfs_decompress_data(
+	          fshfs_test_compression_deflate_compressed_data1,
+	          24,
+	          LIBFSHFS_COMPRESSION_METHOD_LZVN,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
 	return( 1 );
 
 on_error:

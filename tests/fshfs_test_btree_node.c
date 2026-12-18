@@ -59,7 +59,7 @@ int fshfs_test_btree_node_initialize(
 	int result                        = 0;
 
 #if defined( HAVE_FSHFS_TEST_MEMORY )
-	int number_of_malloc_fail_tests   = 1;
+	int number_of_malloc_fail_tests   = 4;
 	int number_of_memset_fail_tests   = 1;
 	int test_number                   = 0;
 #endif
@@ -309,6 +309,23 @@ on_error:
 int fshfs_test_btree_node_read_data(
      void )
 {
+	uint8_t duplicate_offset_data[ 32 ] = {
+		0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xff, 0x00, 0x00, 0x02, 0x00, 0x00,
+		0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88, 0x00, 0x00, 0x00, 0x00,
+		0x00, 0x16, 0x00, 0x0e, 0x00, 0x0e };
+	uint8_t invalid_offset_data[ 32 ]   = {
+		0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xff, 0x00, 0x00, 0x01, 0x00, 0x00,
+		0x11, 0x22, 0x33, 0x44, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+		0x00, 0x00, 0x00, 0x12, 0x00, 0x02 };
+	uint8_t invalid_records_data[ 32 ]  = {
+		0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xff, 0x00, 0x00, 0x10, 0x00, 0x00,
+		0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+		0x00, 0x00, 0x00, 0x00, 0x00, 0x0e };
+	uint8_t unsorted_offset_data[ 32 ]  = {
+		0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xff, 0x00, 0x00, 0x02, 0x00, 0x00,
+		0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88, 0x00, 0x00, 0x00, 0x00,
+		0x00, 0x16, 0x00, 0x0e, 0x00, 0x12 };
+
 	const uint8_t *record_data               = NULL;
 	libcerror_error_t *error                 = NULL;
 	libfshfs_btree_node_t *btree_node        = NULL;
@@ -316,6 +333,12 @@ int fshfs_test_btree_node_read_data(
 	size_t record_data_size                  = 0;
 	uint8_t node_type                        = 0;
 	int result                               = 0;
+
+#if defined( HAVE_FSHFS_TEST_MEMORY )
+	int number_of_malloc_fail_tests          = 6;
+	int number_of_memset_fail_tests          = 2;
+	int test_number                          = 0;
+#endif
 
 	/* Initialize test
 	 */
@@ -613,6 +636,161 @@ int fshfs_test_btree_node_read_data(
 
 	libcerror_error_free(
 	 &error );
+
+	result = libfshfs_btree_node_read_data(
+	          btree_node,
+	          invalid_records_data,
+	          32,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_btree_node_read_data(
+	          btree_node,
+	          invalid_offset_data,
+	          32,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_btree_node_read_data(
+	          btree_node,
+	          duplicate_offset_data,
+	          32,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test unsorted record offsets
+	 */
+	result = libfshfs_btree_node_read_data(
+	          btree_node,
+	          unsorted_offset_data,
+	          32,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSHFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test libfshfs_btree_node_read_file_io_handle error cases
+	 */
+	result = libfshfs_btree_node_read_file_io_handle(
+	          NULL,
+	          NULL,
+	          0,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_btree_node_read_file_io_handle(
+	          btree_node,
+	          NULL,
+	          0,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+#if defined( HAVE_FSHFS_TEST_MEMORY )
+
+	for( test_number = 0;
+	     test_number < number_of_malloc_fail_tests;
+	     test_number++ )
+	{
+		fshfs_test_malloc_attempts_before_fail = test_number;
+
+		result = libfshfs_btree_node_read_data(
+		          btree_node,
+		          fshfs_test_btree_node_leaf_data,
+		          32,
+		          &error );
+
+		if( fshfs_test_malloc_attempts_before_fail != -1 )
+		{
+			fshfs_test_malloc_attempts_before_fail = -1;
+		}
+		else
+		{
+			FSHFS_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			FSHFS_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+	for( test_number = 0;
+	     test_number < number_of_memset_fail_tests;
+	     test_number++ )
+	{
+		fshfs_test_memset_attempts_before_fail = test_number;
+
+		result = libfshfs_btree_node_read_data(
+		          btree_node,
+		          fshfs_test_btree_node_leaf_data,
+		          32,
+		          &error );
+
+		if( fshfs_test_memset_attempts_before_fail != -1 )
+		{
+			fshfs_test_memset_attempts_before_fail = -1;
+		}
+		else
+		{
+			FSHFS_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			FSHFS_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+#endif /* defined( HAVE_FSHFS_TEST_MEMORY ) */
 
 	result = libfshfs_btree_node_free(
 	          &btree_node,

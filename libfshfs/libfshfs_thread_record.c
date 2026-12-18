@@ -278,8 +278,8 @@ int libfshfs_thread_record_read_data(
 	{
 		name_size = ( (fshfs_catalog_thread_record_hfs_t *) data )->name_size;
 
-/* TODO add support for Mac OS codepages
- */
+		/* TODO add support for Mac OS codepages
+		 */
 		thread_record->codepage = LIBUNA_CODEPAGE_ASCII;
 
 		if( name_size > ( data_size - header_size ) )

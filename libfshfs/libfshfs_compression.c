@@ -39,7 +39,7 @@
 #include "libfshfs_libfmos.h"
 
 /* Decompresses data using the compression method
- * Returns 1 on success, 0 on failure or -1 on error
+ * Returns 1 if successful, 0 on failure or -1 on error
  */
 int libfshfs_decompress_data(
      const uint8_t *compressed_data,

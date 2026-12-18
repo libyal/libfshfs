@@ -1415,6 +1415,536 @@ on_error:
 	return( 0 );
 }
 
+/* Tests DEFLATE resource fork compressed block offsets and multi-block reading
+ * Returns 1 if successful or 0 if not
+ */
+int fshfs_test_compressed_data_handle_deflate_blocks(
+     void )
+{
+	uint8_t deflate_stream_data[ 298 ];
+	uint8_t read_buffer[ 16 ];
+	uint8_t bad_header_data[ 32 ];
+
+	libcerror_error_t *error                                  = NULL;
+	libfdata_stream_t *compressed_allocation_block_stream     = NULL;
+	libfshfs_compressed_data_handle_t *compressed_data_handle = NULL;
+	void *memset_result                                       = NULL;
+	ssize_t read_count                                        = 0;
+	int result                                                = 0;
+
+	memset_result = memory_set(
+	                 deflate_stream_data,
+	                 0,
+	                 298 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
+	/* Resource fork header: descriptors offset = 0x00000100 (big-endian)
+	 * At offset 260: number_of_compressed_blocks = 2 (little-endian)
+	 * Descriptor 0 at 264: offset = 20 (abs 280), size = 9
+	 * Descriptor 1 at 272: offset = 29 (abs 289), size = 9
+	 * Block 0 at 280: 0xff + "ABCDEFGH" (8 bytes uncompressed)
+	 * Block 1 at 289: 0xff + "12345678" (8 bytes uncompressed)
+	 */
+	deflate_stream_data[ 2 ]   = 0x01;
+	deflate_stream_data[ 260 ] = 0x02;
+	deflate_stream_data[ 264 ] = 20;
+	deflate_stream_data[ 268 ] = 9;
+	deflate_stream_data[ 272 ] = 29;
+	deflate_stream_data[ 276 ] = 9;
+	deflate_stream_data[ 280 ] = 0xff;
+	deflate_stream_data[ 281 ] = 'A';
+	deflate_stream_data[ 282 ] = 'B';
+	deflate_stream_data[ 283 ] = 'C';
+	deflate_stream_data[ 284 ] = 'D';
+	deflate_stream_data[ 285 ] = 'E';
+	deflate_stream_data[ 286 ] = 'F';
+	deflate_stream_data[ 287 ] = 'G';
+	deflate_stream_data[ 288 ] = 'H';
+	deflate_stream_data[ 289 ] = 0xff;
+	deflate_stream_data[ 290 ] = '1';
+	deflate_stream_data[ 291 ] = '2';
+	deflate_stream_data[ 292 ] = '3';
+	deflate_stream_data[ 293 ] = '4';
+	deflate_stream_data[ 294 ] = '5';
+	deflate_stream_data[ 295 ] = '6';
+	deflate_stream_data[ 296 ] = '7';
+	deflate_stream_data[ 297 ] = '8';
+
+	result = libfshfs_allocation_block_stream_initialize_from_data(
+	          &compressed_allocation_block_stream,
+	          deflate_stream_data,
+	          298,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfshfs_compressed_data_handle_initialize(
+	          &compressed_data_handle,
+	          compressed_allocation_block_stream,
+	          16,
+	          LIBFSHFS_COMPRESSION_METHOD_DEFLATE,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	compressed_allocation_block_stream = NULL;
+
+	/* Test reading block 0 via read_segment_data (also invokes get_compressed_block_offsets)
+	 */
+	read_count = libfshfs_compressed_data_handle_read_segment_data(
+	              compressed_data_handle,
+	              NULL,
+	              0,
+	              0,
+	              read_buffer,
+	              8,
+	              0,
+	              0,
+	              &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) 8 );
+
+	FSHFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	FSHFS_TEST_ASSERT_EQUAL_UINT8(
+	 "read_buffer[ 0 ]",
+	 read_buffer[ 0 ],
+	 (uint8_t) 'A' );
+
+	/* Test calling get_compressed_block_offsets again (already set -> -1)
+	 */
+	result = libfshfs_compressed_data_handle_get_compressed_block_offsets(
+	          compressed_data_handle,
+	          NULL,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test reading past end of uncompressed data (returns 0)
+	 */
+	compressed_data_handle->current_segment_offset = 16;
+
+	read_count = libfshfs_compressed_data_handle_read_segment_data(
+	              compressed_data_handle,
+	              NULL,
+	              0,
+	              0,
+	              read_buffer,
+	              8,
+	              0,
+	              0,
+	              &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) 0 );
+
+	FSHFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfshfs_compressed_data_handle_free(
+	          &compressed_data_handle,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test error case: DEFLATE descriptors offset != 0x100
+	 */
+	memset_result = memory_set(
+	                 bad_header_data,
+	                 0,
+	                 32 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
+	bad_header_data[ 3 ] = 0x20;
+
+	result = libfshfs_allocation_block_stream_initialize_from_data(
+	          &compressed_allocation_block_stream,
+	          bad_header_data,
+	          32,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfshfs_compressed_data_handle_initialize(
+	          &compressed_data_handle,
+	          compressed_allocation_block_stream,
+	          16,
+	          LIBFSHFS_COMPRESSION_METHOD_DEFLATE,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	compressed_allocation_block_stream = NULL;
+
+	result = libfshfs_compressed_data_handle_get_compressed_block_offsets(
+	          compressed_data_handle,
+	          NULL,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_compressed_data_handle_free(
+	          &compressed_data_handle,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test error case: DEFLATE header truncated (< 272 bytes)
+	 */
+	bad_header_data[ 2 ] = 0x01;
+	bad_header_data[ 3 ] = 0x00;
+
+	result = libfshfs_allocation_block_stream_initialize_from_data(
+	          &compressed_allocation_block_stream,
+	          bad_header_data,
+	          32,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfshfs_compressed_data_handle_initialize(
+	          &compressed_data_handle,
+	          compressed_allocation_block_stream,
+	          16,
+	          LIBFSHFS_COMPRESSION_METHOD_DEFLATE,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	compressed_allocation_block_stream = NULL;
+
+	result = libfshfs_compressed_data_handle_get_compressed_block_offsets(
+	          compressed_data_handle,
+	          NULL,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_compressed_data_handle_free(
+	          &compressed_data_handle,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test error case: DEFLATE number_of_compressed_blocks == 0
+	 */
+	deflate_stream_data[ 260 ] = 0x00;
+
+	result = libfshfs_allocation_block_stream_initialize_from_data(
+	          &compressed_allocation_block_stream,
+	          deflate_stream_data,
+	          298,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfshfs_compressed_data_handle_initialize(
+	          &compressed_data_handle,
+	          compressed_allocation_block_stream,
+	          16,
+	          LIBFSHFS_COMPRESSION_METHOD_DEFLATE,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	compressed_allocation_block_stream = NULL;
+
+	result = libfshfs_compressed_data_handle_get_compressed_block_offsets(
+	          compressed_data_handle,
+	          NULL,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_compressed_data_handle_free(
+	          &compressed_data_handle,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test error case: DEFLATE first block offset out of bounds (<= 8)
+	 */
+	deflate_stream_data[ 260 ] = 0x02;
+	deflate_stream_data[ 264 ] = 4;
+
+	result = libfshfs_allocation_block_stream_initialize_from_data(
+	          &compressed_allocation_block_stream,
+	          deflate_stream_data,
+	          298,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfshfs_compressed_data_handle_initialize(
+	          &compressed_data_handle,
+	          compressed_allocation_block_stream,
+	          16,
+	          LIBFSHFS_COMPRESSION_METHOD_DEFLATE,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	compressed_allocation_block_stream = NULL;
+
+	result = libfshfs_compressed_data_handle_get_compressed_block_offsets(
+	          compressed_data_handle,
+	          NULL,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_compressed_data_handle_free(
+	          &compressed_data_handle,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test error case: DEFLATE decreasing block offset (29 -> 10)
+	 */
+	deflate_stream_data[ 264 ] = 20;
+	deflate_stream_data[ 272 ] = 10;
+
+	result = libfshfs_allocation_block_stream_initialize_from_data(
+	          &compressed_allocation_block_stream,
+	          deflate_stream_data,
+	          298,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfshfs_compressed_data_handle_initialize(
+	          &compressed_data_handle,
+	          compressed_allocation_block_stream,
+	          16,
+	          LIBFSHFS_COMPRESSION_METHOD_DEFLATE,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	compressed_allocation_block_stream = NULL;
+
+	result = libfshfs_compressed_data_handle_get_compressed_block_offsets(
+	          compressed_data_handle,
+	          NULL,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_compressed_data_handle_free(
+	          &compressed_data_handle,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test error case: LZVN invalid first block offset (<= 4)
+	 */
+	bad_header_data[ 0 ] = 4;
+	bad_header_data[ 1 ] = 0;
+	bad_header_data[ 2 ] = 0;
+	bad_header_data[ 3 ] = 0;
+
+	result = libfshfs_allocation_block_stream_initialize_from_data(
+	          &compressed_allocation_block_stream,
+	          bad_header_data,
+	          32,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfshfs_compressed_data_handle_initialize(
+	          &compressed_data_handle,
+	          compressed_allocation_block_stream,
+	          16,
+	          LIBFSHFS_COMPRESSION_METHOD_LZVN,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	compressed_allocation_block_stream = NULL;
+
+	result = libfshfs_compressed_data_handle_get_compressed_block_offsets(
+	          compressed_data_handle,
+	          NULL,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSHFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfshfs_compressed_data_handle_free(
+	          &compressed_data_handle,
+	          &error );
+
+	FSHFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( compressed_data_handle != NULL )
+	{
+		libfshfs_compressed_data_handle_free(
+		 &compressed_data_handle,
+		 NULL );
+	}
+	if( compressed_allocation_block_stream != NULL )
+	{
+		libfdata_stream_free(
+		 &compressed_allocation_block_stream,
+		 NULL );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBFSHFS_DLL_IMPORT ) */
 
 /* The main program
@@ -1453,6 +1983,10 @@ int main(
 	FSHFS_TEST_RUN(
 	 "libfshfs_compressed_data_handle_seek_segment_offset",
 	 fshfs_test_compressed_data_handle_seek_segment_offset );
+
+	FSHFS_TEST_RUN(
+	 "libfshfs_compressed_data_handle_deflate_blocks",
+	 fshfs_test_compressed_data_handle_deflate_blocks );
 
 #endif /* defined( __GNUC__ ) && !defined( LIBFSHFS_DLL_IMPORT ) */
 

@@ -346,8 +346,8 @@ int libfshfs_btree_node_vector_get_node_by_number(
 	}
 #endif /* defined( HAVE_PROFILER ) */
 
-/* TODO move this into node_cache
- */
+	/* TODO move this into node_cache
+	 */
 	result = libfcache_cache_get_value_by_identifier(
 	          node_cache->caches[ depth ],
 	          0,
@@ -480,6 +480,7 @@ int libfshfs_btree_node_vector_get_node_by_number(
 				break;
 			}
 			node_offset -= extent_size;
+			extent_size  = 0;
 		}
 		if( extent_size < node_vector->node_size )
 		{

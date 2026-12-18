@@ -52,7 +52,7 @@ const uint16_t libfshfs_deflate_distance_codes_number_of_extra_bits[ 30 ] = {
 	7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13 };
 
 /* Initializes the dynamic Huffman trees
- * Returns 1 on success or -1 on error
+ * Returns 1 if successful or -1 on error
  */
 int libfshfs_deflate_build_dynamic_huffman_trees(
      libfshfs_bit_stream_t *bit_stream,
@@ -375,7 +375,7 @@ on_error:
 }
 
 /* Initializes the fixed Huffman trees
- * Returns 1 on success or -1 on error
+ * Returns 1 if successful or -1 on error
  */
 int libfshfs_deflate_build_fixed_huffman_trees(
      libfshfs_huffman_tree_t *literals_tree,
@@ -446,7 +446,7 @@ int libfshfs_deflate_build_fixed_huffman_trees(
 }
 
 /* Decodes a Huffman compressed block
- * Returns 1 on success or -1 on error
+ * Returns 1 if successful or -1 on error
  */
 int libfshfs_deflate_decode_huffman(
      libfshfs_bit_stream_t *bit_stream,
@@ -889,7 +889,7 @@ int libfshfs_deflate_calculate_adler32(
 }
 
 /* Reads the compressed data header
- * Returns 1 on success or -1 on error
+ * Returns 1 if successful or -1 on error
  */
 int libfshfs_deflate_read_data_header(
      const uint8_t *compressed_data,
@@ -963,8 +963,8 @@ int libfshfs_deflate_read_data_header(
 	compression_method      = compression_data & 0x0f;
 	compression_information = compression_data >> 4;
 
-/* TODO validate check bits
- */
+	/* TODO validate check bits
+	 */
 	if( ( flags & 0x20 ) != 0 )
 	{
 		if( ( compressed_data_size < 6 )
@@ -1019,7 +1019,7 @@ int libfshfs_deflate_read_data_header(
 }
 
 /* Reads the header of a block of compressed data
- * Returns 1 on success or -1 on error
+ * Returns 1 if successful or -1 on error
  */
 int libfshfs_deflate_read_block_header(
      libfshfs_bit_stream_t *bit_stream,
@@ -1119,7 +1119,7 @@ int libfshfs_deflate_read_block_header(
 }
 
 /* Reads a block of compressed data
- * Returns 1 on success or -1 on error
+ * Returns 1 if successful or -1 on error
  */
 int libfshfs_deflate_read_block(
      libfshfs_bit_stream_t *bit_stream,
@@ -1437,7 +1437,7 @@ on_error:
 }
 
 /* Decompresses data using deflate compression
- * Returns 1 on success or -1 on error
+ * Returns 1 if successful or -1 on error
  */
 int libfshfs_deflate_decompress(
      const uint8_t *compressed_data,
@@ -1705,7 +1705,7 @@ on_error:
 }
 
 /* Decompresses data using zlib compression
- * Returns 1 on success or -1 on error
+ * Returns 1 if successful or -1 on error
  */
 int libfshfs_deflate_decompress_zlib(
      const uint8_t *compressed_data,
