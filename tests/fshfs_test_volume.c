@@ -3455,7 +3455,7 @@ int fshfs_test_volume_synthetic_hfsplus(
 	 result,
 	 1 );
 
-	/* Test root directory and sub file entry enumeration / lookup
+	/* Test root directory and sub file entry enumberation / lookup
 	 */
 	result = libfshfs_volume_get_root_directory(
 	          volume,

@@ -3,7 +3,7 @@ libfshfs is a library to access the Hierarchical File System (HFS) format.
 Project information:
 
 * Status: experimental
-* Licence: LGPL-3.0-or-later
+* License: LGPL-3.0-or-later
 
 Read-only supported HFS formats:
 
@@ -20,10 +20,10 @@ Unsupported HFS formats:
 Supported HFS format features:
 
 * decmpfs compression
-  * LZFSE (compresssion methods 11 and 12)
-  * LZVN (compresssion methods 7 and 8)
-  * raw (compresssion methods 9 and 10)
-  * ZLIB (compresssion methods 3 and 4)
+  * LZFSE (compression methods 11 and 12)
+  * LZVN (compression methods 7 and 8)
+  * raw (compression methods 9 and 10)
+  * ZLIB (compression methods 3 and 4)
 * extended attributes
 
 Unsupported HFS format features:

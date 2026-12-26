@@ -50,7 +50,7 @@ struct libfshfs_io_handle
 	libfshfs_profiler_t *profiler;
 #endif
 
-	/* Value to indicate if abort was signalled
+	/* Value to indicate if abort was signaled
 	 */
 	int abort;
 };

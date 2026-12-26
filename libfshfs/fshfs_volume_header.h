@@ -48,7 +48,7 @@ struct fshfs_volume_header
 	 */
 	uint8_t attribute_flags[ 4 ];
 
-	/* The last mounted verion
+	/* The last mounted version
 	 * Consists of 4 bytes
 	 */
 	uint8_t last_mounted_version[ 4 ];

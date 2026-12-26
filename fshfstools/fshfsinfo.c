@@ -359,7 +359,7 @@ int main( int argc, char * const argv[] )
 		{
 			fprintf(
 			 stderr,
-			 "Mising file entry identifier string.\n" );
+			 "Missing file entry identifier string.\n" );
 
 			goto on_error;
 		}

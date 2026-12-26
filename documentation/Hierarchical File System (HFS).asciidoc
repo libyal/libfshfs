@@ -1262,7 +1262,7 @@ Contains the name of the file or directory
 
 [NOTE]
 The characters ':' and U+2400 are stored as '/' and U+0 respectively and must
-be converted before comparision.
+be converted before comparison.
 
 [yellow-background]*Maximum name string length 255 characters?*
 
@@ -1508,7 +1508,7 @@ See section: <<hfs_plus_file_special_permission_data,HFS+ file special permissio
 See section: <<hfs_plus_file_information,HFS+ file information>>
 4+| _Extended file information_
 | 64 | 16 | | Extended file information (or finder information) +
-See section: <<hfs_plus_exteded_file_information,HFS+ extended file information>>
+See section: <<hfs_plus_extended_file_information,HFS+ extended file information>>
 4+|
 | 80 | 4 | | Text encoding hint +
 See section: <<text_encoding,Text encoding>>
@@ -1897,7 +1897,7 @@ offset = ( extents start block number + extent block number ) x allocation block
 The HFS+ extents record (HFSPlusExtentRecord) consist of an array of 8 HFS+
 extent descriptors. The size of the HFS+ extents record is 8 x 8 = 64 bytes.
 
-An individaul HFS+ extent descriptor (HFSPlusExtentDescriptor) is 8 bytes of
+An individual HFS+ extent descriptor (HFSPlusExtentDescriptor) is 8 bytes of
 size and consists of:
 
 [cols="1,1,1,5",options="header"]
@@ -1910,7 +1910,7 @@ size and consists of:
 === Bad Block File
 
 The extent overflow file is also used to hold information about the bad blocks;
-refered to as the bad block file. The bad block file is used to mark areas on
+referred to as the bad block file. The bad block file is used to mark areas on
 the disk as bad, unable to be used for storing data; typically to map out bad
 sectors on the storage medium.
 
@@ -1992,7 +1992,7 @@ Contains the name of the file or directory
 |===
 
 [NOTE]
-The name of an extended attribute appears to be case senstive even on
+The name of an extended attribute appears to be case sensitive even on
 a case insensitive file system.
 
 === The attributes file data
@@ -2147,7 +2147,7 @@ extents, but in doing so the purpose of the startup file is defeated.
 
 == Metadata zone and hot files
 
-In Mac OS X 10.3 a metadata zone was instroduced to store certain volum
+In Mac OS X 10.3 a metadata zone was introduced to store certain volum
 metadata (such as allocation bitmap file, extents (overflow) file, and
 the catalog file, and the journal file) and frequently used small files
 (also referred to as "hot files") near each other to reduces seek time
@@ -2293,7 +2293,7 @@ structures and metadata; it does not protect the contents of a fork.
 
 The volume header specifies if journalling is activated.
 
-The journal data stuctures consist of:
+The journal data structures consist of:
 
 * a journal information block, contains the location and size of the journal header and journal buffer;
 * a journal header, describes which part of the journal buffer is active and contains transactions waiting to be committed;
@@ -2874,7 +2874,7 @@ returns no data.
 ==== ZLIB (DEFLATE) compressed data
 
 * ZLIB (DEFLATE) compressed header
-* ZLIB (DEFLATE) compressed data block desciptors
+* ZLIB (DEFLATE) compressed data block descriptors
 * ZLIB (DEFLATE) compressed data blocks
 * ZLIB (DEFLATE) compressed footer
 
@@ -2910,7 +2910,7 @@ consist of:
 |===
 | Offset | Size | Value | Description
 | 0 | 4 | | Compressed data size
-| 4 | 4 | | Number of block descriptiors (offset and size tuples)
+| 4 | 4 | | Number of block descriptors (offset and size tuples)
 | 8 | 8 x ... | | Array of block descriptors
 |===
 
@@ -3034,7 +3034,7 @@ http://sourceforge.net/projects/linux-hfsplus
 
 [cols="1,5",options="header"]
 |===
-| Title: | Insided Macintosh: Files - Data Organization on Volumes
+| Title: | Inside Macintosh: Files - Data Organization on Volumes
 | URL: | https://developer.apple.com/library/archive/documentation/mac/Files/Files-99.html
 |===
 
